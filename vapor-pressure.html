@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纯水饱和蒸气压 · Water Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#152f40;font:15px/1.7 system-ui,"Microsoft YaHei"}header,nav,main{max-width:1220px;margin:auto;padding:0 4%}header,nav,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{height:74px}header strong{font-size:21px;letter-spacing:-.6px}a{color:#08796e;text-decoration:none}header a{margin-left:auto}nav{background:#103547;color:white;padding-block:30px;position:relative;overflow:hidden;border-radius:20px}nav svg{width:320px;position:absolute;right:3%;opacity:.9}nav div{z-index:1}h1{font-size:clamp(24px,4vw,36px);margin:4px 0}small{color:#617985}nav small{color:#93e4d6;letter-spacing:2px}main{padding-bottom:60px}.bar{margin:18px 0;gap:8px}button,.btn{background:white;border:1px solid #d6e1e4;padding:8px 13px;border-radius:8px;font:inherit;color:#164558;cursor:pointer;font-size:14px}button:hover,.btn:hover{border-color:#098777}button.on,.go{background:#08796e;color:white;border-color:#08796e}.grid{display:grid;grid-template-columns:45% 1fr;gap:18px;align-items:start}article{background:white;padding:22px;border:1px solid #dbe5e7;border-radius:16px;min-width:0}h2{margin:0;font-size:19px}h3{color:#08796e}table{width:100%;font-size:13px;text-align:center;border-collapse:collapse}th{background:#eef5f5;color:#496675;padding:7px 0}td{border-bottom:1px solid #e7eef0}input{width:100%;min-width:0;text-align:center;border:0;padding:8px 0;color:#183849;font:14px monospace}td button{border:0;padding:4px;color:#80949a}.metrics{display:flex;gap:18px;flex-wrap:wrap;background:#edf8f6;border-radius:12px;padding:14px;margin:16px 0}.metrics b{display:block;font-size:20px}img{width:100%}summary{cursor:pointer;color:#08796e}#msg{color:#aa4227}section[hidden],[hidden]{display:none!important}#study,#tpl{max-width:840px}textarea{width:100%;min-height:85px;border:1px solid #ccdadd;border-radius:8px;font:inherit}#paper{display:none}
+@media(max-width:850px){.grid{grid-template-columns:1fr}nav svg{opacity:.16}article{padding:15px}nav{border-radius:0}}
+@media print{body{background:white}header,main,nav{display:none}#paper{display:block}img{width:75%;break-inside:avoid}tr{break-inside:avoid}}
+</style>
+<link rel="icon" href="/logo.png"><style>header{background:white;height:auto;min-height:76px;gap:8px}header .brand{margin:0;display:flex;align-items:center;gap:6px;color:#153649}header .brand img{width:68px;height:68px}header .brand strong{font-size:17px}header a{font-size:13px}@media(max-width:680px){header small{display:none}header .brand strong{font-size:13px}header .brand img{width:46px;height:46px}}</style>
+<header><a class="brand" href="/logo.png" target="_blank" title="查看原图与署名"><img src="/logo.png" alt="PhysChem CPU Lab"><strong>PhysChem-CPU-Lab</strong></a><a href="/">← 实验目录</a><a href="/docs" target="_blank">API 文档 ↗</a><button hidden id="quit">退出</button></header>
+<nav><div><small>EXPERIMENT　04B　 /　热力学</small><h1>纯水饱和蒸气压测定</h1>从沸点与压力读数，求水的平均摩尔汽化焓。</div>
+<svg viewBox="0 0 320 160" fill="none" stroke="#66cebd"><path d="M20 135H304M20 135V15" opacity=".5"/><path d="M26 126Q180 122 290 15" stroke-width="3"/><g fill="#ffbf79" stroke="#103547" stroke-width="3"><circle cx="45" cy="125" r="6"/><circle cx="108" cy="115" r="6"/><circle cx="172" cy="95" r="6"/><circle cx="224" cy="67" r="6"/><circle cx="283" cy="22" r="6"/></g></svg></nav>
+<main><div class="bar" id="tabs"><button>实验预习</button><button class="on">数据处理</button><button>报告与模板</button></div>
+<section id="study" hidden><article><h2>为什么减压后水能在更低温度沸腾？</h2><p>当水的饱和蒸气压达到外界压力，液体内部的气泡就可以持续生长。外压越低，达到这一条件所需的温度越低。</p>
+<h3>测量时记录什么</h3>按课程要求检查装置气密性和冷凝水。在每个压力下等沸腾状态、温度和压力稳定后，记录温度、带符号的表压以及当时的大气压。温度有波动时记录读数范围和取平均的方法。阀门操作以现场指导为准。
+<h3>怎样读两张图</h3>P–T 图的二次曲线仅描述测量区间内的变化。若蒸气近似理想气体、液体摩尔体积可忽略且区间内汽化焓近似恒定，则 ln(P/kPa) = −ΔH/(RT) + b。以 1/T 为横轴，直线斜率为 −ΔH/R。
+<h3>预习自测</h3><details><summary>表压 −68.00 kPa，大气压 101.52 kPa，可以直接对表压取对数吗？</summary>不可以。先相加得到绝对压力 33.52 kPa，再计算 ln(33.52) ≈ 3.51214。</details><details><summary>把摄氏温度直接取倒数会怎样？</summary>线性关系使用热力学温度，需先加 273.15。直接取摄氏温度的倒数会改变斜率，使汽化焓失去正确的物理意义。</details></article></section>
+<section class="grid"><article><h2>原始读数　<small id="source"></small></h2><small>温度用 °C，压力用 kPa。保留表压正负号，不做仪器校正。</small>
+<div class="bar"><button onclick="example()">载入示例</button><label class="btn">导入 CSV / Excel<input hidden type="file" accept=".csv,.xlsx" onchange="upload(this)"></label><button onclick="loadRows([{}, {}, {}],'手动输入')">清空</button></div>
+<table><thead><tr><th>#</th><th>温度</th><th>表压</th><th>大气压</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="bar"><button onclick="addRow()">＋ 添加一行</button><button class="go" onclick="calculate()">计算并绘图</button><a href="/api/v1/template.csv">空白 CSV</a></div><div id="msg" role="alert"></div></article>
+<article><h2>拟合结果</h2><p id="empty">填写读数后点击「计算并绘图」。</p><div id="results" hidden>
+<div class="metrics" id="metrics"></div><div id="warn" style="color:#aa4227"></div>
+<div class="bar"><button class="on" onclick="switchPlot(0)">线性拟合</button><button onclick="switchPlot(1)">蒸气压曲线</button></div>
+<img id="plot" alt="拟合图"><small>橙点为实测值，绿线为拟合值。<a id="png" download="plot.png">下载 PNG</a></small>
+<p id="eq"></p><details open><summary>查看首行换算与汽化焓计算</summary><p id="steps"></p></details>
+<details><summary>查看全部换算结果</summary><table id="converted"></table></details>
+<div class="bar"><button class="go" id="originBtn" onclick="originDownload()" disabled>用 Origin 绘图并下载</button><small id="originState" role="status">正在检测本机 Origin…</small></div>
+<div class="bar"><button onclick="save('csv')">导出 CSV</button><button onclick="save('report')">导出 Word 草稿</button><button onclick="printResult()">打印结果 / PDF</button></div></div></article></section>
+<section id="tpl" hidden><article><h2>Experiment 4B　英文报告学习模板</h2><p>根据已完成的报告整理，供练习排版。学校原版 PDF 尚未核对。空白 Word 含六个章节和 11 行示例空表，可自行增减。</p>
+<div class="bar"><a class="btn go" href="/api/v1/template.docx">下载空白 Word</a><a class="btn" href="/api/v1/template.csv">数据录入模板</a><a class="btn" href="/api/v1/example.csv">示例数据</a></div>
+<h3>如何填写</h3>先写实验目的和原理，再记录仪器与操作。数据处理页可导出带表格和两张图的 Word 草稿。按个人记录补充沸点、校正情况和讨论。若课程要求仪器校正，先自行校正读数并修改报告中的校正说明。
+<h3>讨论提示</h3>温度显示的波动和响应滞后有什么区别？反复取平均能否消除系统偏差？结合自己的记录解释可能偏离拟合线的点，保留原始观测。
+</article></section></main><div id="paper"></div><script>const $=id=>document.getElementById(id),api='/api/v1/experiments/vapor-pressure/',keys=['temperature_C','gauge_kPa','air_kPa']
+let revision=0,body,plots=[],result
+fetch('/desktop').then(r=>r.json()).then(d=>$('quit').hidden=!d.exe)
+$('quit').onclick=async()=>{
+ if(!confirm('退出后未导出的数据将丢失，确认退出？'))return
+ const r=await fetch('/exit',{method:'POST',headers:{'X-WaterLab':'1'}})
+ if(r.ok)document.body.innerHTML='<main><h2>已退出，可以关闭此页面。</h2></main>'
+ else alert('请等待绘图完成。')
+}
+const originHint='工程、图片、数据和 Word 草稿将打包下载。'
+fetch(api+'origin').then(r=>r.json()).then(d=>{
+ $('originBtn').disabled=!d.available
+ $('originState').textContent=d.available?originHint:'未检测到本机 Origin 或连接组件。仍可导出 CSV，在 Origin 中导入。'
+}).catch(()=>$('originState').textContent='无法检测 Origin，请重新启动本机版。')
+async function originDownload(){
+ const snapshot=body,btn=$('originBtn'),state=$('originState')
+ btn.disabled=true
+ state.textContent='正在启动 Origin 并绘图，首次可能需要一两分钟…'
+ try{
+ const res=await fetch(api+'origin',{method:'POST',headers:{'Content-Type':'application/json','X-WaterLab':'1'},body:snapshot})
+ if(!res.ok)throw Error((await res.json()).error)
+ const blob=await res.blob()
+ if(snapshot!==body){state.textContent='数据已更改，请重新绘图。';return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download='WaterLab-Origin.zip';a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ state.textContent='已发起下载。解压后双击 WaterLab.opju 即可编辑图表。'
+ }catch(e){state.textContent=e.message}finally{btn.disabled=false}
+}
+Array.from($('tabs').children).forEach((btn,i)=>btn.onclick=()=>{
+ document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
+ for(const b of $('tabs').children)b.classList.toggle('on',btn===b)
+})
+function dirty(){
+ body=null
+ if(!$('originBtn').disabled)$('originState').textContent=originHint
+ revision++;$('msg').textContent='';$('empty').hidden=false;$('results').hidden=true;$('source').textContent='已编辑'
+ Array.from($('rows').rows).forEach((r,i)=>r.cells[0].textContent=i+1)
+}
+function addRow(row={}){
+ const tr=$('rows').insertRow();tr.insertCell()
+ for(const k of keys){
+ const inp=document.createElement('input');inp.value=row[k]??'';inp.setAttribute('aria-label',k);inp.oninput=dirty;tr.insertCell().append(inp)}
+ const del=document.createElement('button');del.textContent='×';del.title='移除此行';del.onclick=()=>{tr.remove();dirty()};tr.insertCell().append(del);dirty()
+}
+function loadRows(rows,label){$('rows').replaceChildren();rows.forEach(addRow);$('source').textContent=label}
+async function request(op,data){
+ const resp=await fetch(api+op,data?{method:'POST',body:data,headers:{'Content-Type':typeof data==='string'?'application/json':'application/octet-stream'}}:{})
+ if(!resp.ok)throw Error((await resp.json()).error)
+ return resp
+}
+async function example(){try{loadRows((await (await request('example')).json()).rows,'示例数据');calculate()}catch(e){$('msg').textContent=e.message}}
+async function upload(el){
+ if(!el.files.length)return
+ try{const data=await (await request('import',el.files[0])).json();loadRows(data.rows,'已导入');calculate()}catch(e){$('msg').textContent=e.message}finally{el.value=''}
+}
+async function calculate(){
+ const token=++revision
+ try{
+ const rows=Array.from($('rows').rows,tr=>Object.fromEntries(keys.map((k,i)=>{const s=tr.cells[i+1].firstChild.value.trim();return [k,s?Number(s):null]})))
+ const payload=JSON.stringify({rows})
+ const d=await (await request('analyze',payload)).json()
+ const images=await Promise.all(['fit','pt'].map(async op=>(await request(op,payload)).blob()))
+ if(token!==revision)return
+ body=payload;result=d;plots.forEach(u=>URL.revokeObjectURL(u));plots=images.map(b=>URL.createObjectURL(b))
+ $('empty').hidden=true;$('results').hidden=false;$('msg').textContent='';$('warn').textContent=d.warning
+ $('metrics').innerHTML='<div>ΔH / kJ·mol⁻¹<b>'+d.enthalpy_kJ_mol.toFixed(2)+'</b></div><div>斜率 / K<b>'+d.slope_K.toFixed(2)+'</b></div><div>R²<b>'+d.r2.toFixed(6)+'</b></div>'
+ const r=d.rows[0]
+ $('steps').innerHTML='P = '+r.air_kPa+' + ('+r.gauge_kPa+') = '+r.P_kPa.toFixed(2)+' kPa<br>T = '+r.temperature_C+' + 273.15 = '+r.T_K.toFixed(2)+' K<br>ΔH = −8.314 × ('+d.slope_K.toFixed(4)+') / 1000 = '+d.enthalpy_kJ_mol.toFixed(2)+' kJ/mol<br>回归标准误为 '+d.se_kJ_mol.toFixed(2)+' kJ/mol，未计入仪器系统误差。'
+ $('converted').innerHTML='<tr><th>T / K</th><th>P / kPa</th><th>1/T / K⁻¹</th><th>ln(P/kPa)</th></tr>'+d.rows.map(r=>'<tr>'+[r.T_K.toFixed(2),r.P_kPa.toFixed(2),r.invT.toFixed(8),r.lnP.toFixed(6)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ switchPlot(0)
+ }catch(e){if(token===revision)$('msg').textContent=e.message}
+}
+function switchPlot(i){
+ $('plot').src=$('png').href=plots[i]
+ Array.from($('results').querySelector('.bar').children).forEach((b,j)=>b.classList.toggle('on',i===j))
+ $('eq').textContent=i?'二次拟合仅描述实测范围内的趋势，不参与汽化焓计算。':'ln(P/kPa) = '+result.slope_K.toFixed(4)+' / T + ('+result.intercept.toFixed(6)+')　共 '+result.rows.length+' 点'
+}
+async function save(op){
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(await (await request(op,body)).blob());a.download='WaterLab.'+(op==='csv'?'csv':'docx');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){$('msg').textContent=e.message}
+}
+async function printResult(){
+ $('paper').innerHTML='<h2>04B　纯水饱和蒸气压测定</h2>'+$('source').textContent+$('metrics').outerHTML+$('steps').outerHTML+$('converted').outerHTML+plots.map(u=>'<img src="'+u+'">').join('')
+ await Promise.all(Array.from($('paper').querySelectorAll('img'),i=>i.decode()));window.print();$('paper').replaceChildren()
+}
+example()
+</script></html>
+

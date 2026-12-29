@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>Water Lab API v1</title><style>body{margin:5vh auto;max-width:800px;font:16px/1.9 system-ui;color:#16394a;padding:20px}pre{background:#edf7f6;padding:20px;overflow:auto}a{color:teal}</style><a href="/">← 进入实验</a><h1>Water Lab API v1</h1>
+前缀为 <code>/api/v1/</code>。建议学校后端调用，或通过同源反向代理接入。服务不保存提交的数据。
+<h2>计算示例</h2>在本站浏览器控制台执行下列代码即可得到示例结果。
+<pre>const payload = await fetch('/api/v1/example').then(r=>r.json())
+const response = await fetch('/api/v1/analyze', {
+  method:'POST', headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+})
+console.log(await response.json())</pre>
+请求体示例
+<pre>{"rows":[
+ {"temperature_C":69.01,"gauge_kPa":-68,"air_kPa":101.52},
+ {"temperature_C":73.64,"gauge_kPa":-61.4,"air_kPa":101.52},
+ {"temperature_C":78.06,"gauge_kPa":-53.79,"air_kPa":101.52}
+]}</pre>
+温度为摄氏度，表压带符号，大气压为正，两种压力均用 kPa。支持 3–500 条，至少三个不同温度，绝对压力须大于零且有变化。无仪器校正。上限 2 MB。输入错误返回 HTTP 400 和 error 字段。
+<h2>实验目录</h2>
+<p>GET /api/v1/experiments 返回实验列表。进入 /experiments/{id} 打开实验。下列实验接口建议使用 /api/v1/experiments/vapor-pressure/ 作为前缀。原短路径仍指向 04B。</p>
+<h2>本机 Origin</h2>
+<p>GET origin 返回 available，表示检测到本机安装和连接组件。POST origin 使用 analyze 的 JSON 和额外请求头 X-WaterLab: 1，返回 ZIP。仅供 127.0.0.1 本机页面使用，一次执行一个任务。请预留 150 秒。</p>
+<h2>接口</h2>
+<p>GET example 返回示例输入。GET example.csv、template.csv、template.docx 分别下载示例、空表和英文报告模板。</p>
+<p>POST analyze 返回 rows（新增 T_K、P_kPa、invT、lnP），slope_K、intercept、r2、enthalpy_kJ_mol、se_kJ_mol、quadratic（P 对 T 的二次拟合系数，常数项在前）、warning。线性回归含截距、等权，保留全部点。标准误只反映回归精度。</p>
+<p>POST import 的请求体直接放 UTF-8 CSV 或 XLSX 二进制文件，使用上方三个字段作首行表头。Excel 使用活动表前 20 列，解压上限 5 MB。返回同 analyze。</p>
+<p>POST fit、pt、csv、report 使用与 analyze 相同的 JSON 请求体，依次返回线性图 PNG、蒸气压图 PNG、处理后 CSV 和 Word 草稿。</p>
