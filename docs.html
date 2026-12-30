@@ -15,6 +15,9 @@ console.log(await response.json())</pre>
 ]}</pre>
 温度为摄氏度，表压带符号，大气压为正，两种压力均用 kPa。支持 3–500 条，至少三个不同温度，绝对压力须大于零且有变化。无仪器校正。上限 2 MB。输入错误返回 HTTP 400 和 error 字段。
 <h2>实验目录</h2>
+<p>新增实验前缀为 /api/v1/experiments/acetic-acid/ 和 /api/v1/experiments/heat-of-solution/。GET example 返回可直接 POST 到 analyze、plot、csv、report、origin 的 JSON。GET template.csv 或 template.docx 下载模板。Origin 调用需在同源页面发送 X-WaterLab: 1。</p>
+<p>rows 每行两个数。醋酸为浓度 mol/L 与电导率 S/m。溶解热为秒与摄氏度，params 包含功率 power_W、加热起止 start_s/end_s、质量 mass_g、摩尔质量 M (g/mol)、基线范围 AB1/AB2、CD1/CD2、EF1/EF2 与参考时刻 salt_min/elec_min，基线和参考时刻均用分钟。结果 metrics 给出主要指标，lines 每行包含名称、绘图起止、斜率与截距。</p>
+<h2>04B 水蒸气压接口</h2>
 <p>GET /api/v1/experiments 返回实验列表。进入 /experiments/{id} 打开实验。下列实验接口建议使用 /api/v1/experiments/vapor-pressure/ 作为前缀。原短路径仍指向 04B。</p>
 <h2>本机 Origin</h2>
 <p>GET origin 返回 available，表示检测到本机安装和连接组件。POST origin 使用 analyze 的 JSON 和额外请求头 X-WaterLab: 1，返回 ZIP。仅供 127.0.0.1 本机页面使用，一次执行一个任务。请预留 150 秒。</p>

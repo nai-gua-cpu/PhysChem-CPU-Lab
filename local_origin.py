@@ -36,18 +36,20 @@ def export(result):
             (folder/'job.json').write_text(json.dumps(result),encoding='utf8')
             proc=subprocess.run(args,cwd=temp,input=None if getattr(sys,'frozen',False) else json.dumps(result).encode(),
                 stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=240,creationflags=subprocess.CREATE_NO_WINDOW)
-            if proc.returncode or not all((folder/n).is_file() for n in ['PT.png','Fit.png','WaterLab.opju']):
+            names=['Fit.png'] if 'lines' in result else ['PT.png','Fit.png']
+            if proc.returncode or not all((folder/n).is_file() for n in names+['WaterLab.opju']):
                 print(proc.stderr[-1600:],file=sys.stderr)
                 raise ValueError('Origin 未完成绘图，请确认 Origin 能正常打开并已激活，再重试。')
-            images=[(folder/n).read_bytes() for n in ['PT.png','Fit.png']]
-            (folder/'Report.docx').write_bytes(report(result,images))
+            images=[(folder/n).read_bytes() for n in names]
+            from labs import document
+            (folder/'Report.docx').write_bytes(document(result,images[0]) if 'lines' in result else report(result,images))
             with (folder/'Data.csv').open('w',encoding='utf-8-sig',newline='') as f:
                 writer=csv.DictWriter(f,fieldnames=list(result['rows'][0]))
                 writer.writeheader()
                 writer.writerows(result['rows'])
             buf=BytesIO()
             with ZipFile(buf,'w',8) as z:
-                for name in ['WaterLab.opju','PT.png','Fit.png','Report.docx','Data.csv']:
+                for name in names+['WaterLab.opju','Report.docx','Data.csv']:
                     z.write(folder/name,'WaterLab/'+name)
             return buf.getvalue()
     except (OSError,subprocess.TimeoutExpired) as e:

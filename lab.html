@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__ · PhysChem-CPU-Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#152f40;font:15px/1.7 system-ui,"Microsoft YaHei"}header,nav,main{max-width:1220px;margin:auto;padding:0 4%}header,nav,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{height:74px}header strong{font-size:21px;letter-spacing:-.6px}a{color:#08796e;text-decoration:none}header a{margin-left:auto}nav{background:#103547;color:white;padding-block:30px;position:relative;overflow:hidden;border-radius:20px}nav svg{width:320px;position:absolute;right:3%;opacity:.9}nav div{z-index:1}h1{font-size:clamp(24px,4vw,36px);margin:4px 0}small{color:#617985}nav small{color:#93e4d6;letter-spacing:2px}main{padding-bottom:60px}.bar{margin:18px 0;gap:8px}button,.btn{background:white;border:1px solid #d6e1e4;padding:8px 13px;border-radius:8px;font:inherit;color:#164558;cursor:pointer;font-size:14px}button:hover,.btn:hover{border-color:#098777}button.on,.go{background:#08796e;color:white;border-color:#08796e}.grid{display:grid;grid-template-columns:45% 1fr;gap:18px;align-items:start}article{background:white;padding:22px;border:1px solid #dbe5e7;border-radius:16px;min-width:0}h2{margin:0;font-size:19px}h3{color:#08796e}table{width:100%;font-size:13px;text-align:center;border-collapse:collapse}th{background:#eef5f5;color:#496675;padding:7px 0}td{border-bottom:1px solid #e7eef0}input{width:100%;min-width:0;text-align:center;border:0;padding:8px 0;color:#183849;font:14px monospace}td button{border:0;padding:4px;color:#80949a}.metrics{display:flex;gap:18px;flex-wrap:wrap;background:#edf8f6;border-radius:12px;padding:14px;margin:16px 0}.metrics b{display:block;font-size:20px}img{width:100%}summary{cursor:pointer;color:#08796e}#msg{color:#aa4227}section[hidden],[hidden]{display:none!important}#study,#tpl{max-width:840px}textarea{width:100%;min-height:85px;border:1px solid #ccdadd;border-radius:8px;font:inherit}#paper{display:none}
+@media(max-width:850px){.grid{grid-template-columns:1fr}nav svg{opacity:.16}article{padding:15px}nav{border-radius:0}}
+@media print{body{background:white}header,main,nav{display:none}#paper{display:block}img{width:75%;break-inside:avoid}tr{break-inside:avoid}}
+</style>
+<link rel="icon" href="/logo.png"><style>header{background:white;height:auto;min-height:76px;gap:8px}header .brand{margin:0;display:flex;align-items:center;gap:6px;color:#153649}header .brand img{width:68px;height:68px}header .brand strong{font-size:17px}header a{font-size:13px}@media(max-width:680px){header small{display:none}header .brand strong{font-size:13px}header .brand img{width:46px;height:46px}}</style>
+<header><a class="brand" href="/logo.png" target="_blank" title="查看原图与署名"><img src="/logo.png" alt="PhysChem CPU Lab"><strong>PhysChem-CPU-Lab</strong></a><a href="/">← 实验目录</a><a href="/docs" target="_blank">API 文档 ↗</a><button hidden id="quit">退出</button></header>
+
+<style>nav{display:block}textarea{height:214px;padding:10px;font:15px/1.6 monospace}#params{display:grid;grid-template-columns:1fr 1fr;gap:6px}input{border:1px solid #dce6ec;border-radius:5px}#err{color:#aa4422}.metrics{overflow-wrap:anywhere}label{font-size:13px}</style>
+<nav><small id="code"></small><h1>__TITLE__</h1><div id="intro"></div></nav>
+<main><div class="bar"><button onclick="$('study').open=!$('study').open">实验预习</button><a class="btn" id="word">获取 Word 模板</a><a class="btn" id="csv">获取 CSV 模板</a></div>
+<details id="study"><summary>查看原理、操作与自测</summary><article id="lesson"></article></details>
+<section class="grid"><article><h2>原始数据</h2><small id="hint"></small>
+<div class="bar"><button id="sample">载入示例</button><label class="btn">导入 CSV<input hidden type="file" accept=".csv,.txt" id="file"></label><button onclick="$('data').value='';dirty()">清空读数</button></div>
+<textarea id="data" spellcheck="false" aria-label="两列读数"></textarea>
+<small>每行两列，用逗号或制表符分隔。可从 Excel 直接粘贴。</small>
+<div id="params"></div><div class="bar"><button class="go" id="calc">计算并绘图</button></div><div id="err" role="alert"></div></article>
+<article><h2>分析结果</h2><p id="status">请录入数据并计算。</p><div id="result" hidden><div class="metrics" id="stats"></div><img id="plot" alt="实验数据与拟合线"><div id="fit"></div><small id="note"></small>
+<div class="bar"><button onclick="save('csv','csv')">处理后 CSV</button><button onclick="save('plot','png')">图片</button><button onclick="save('report','docx')">Word 草稿</button><button class="go" id="origin" onclick="save('origin','zip')">用 Origin 绘图并下载</button></div><p id="msg"></p></div></article></section></main>
+<script>const $=id=>document.getElementById(id)
+fetch('/desktop').then(r=>r.json()).then(d=>$('quit').hidden=!d.exe)
+$('quit').onclick=async()=>{
+ if(!confirm('退出后未导出的数据将丢失，确认退出？'))return
+ const r=await fetch('/exit',{method:'POST',headers:{'X-WaterLab':'1'}})
+ if(r.ok)document.body.innerHTML='<main><h2>已退出，可以关闭此页面。</h2></main>'
+ else alert('请等待绘图完成。')
+}
+
+
+const slug=location.pathname.split('/')[2],api='/api/v1/experiments/'+slug+'/',acid=slug==='acetic-acid'
+$('code').textContent=acid?'05　/　电化学':'C3　/　热化学'
+$('intro').textContent=acid?'从电导率求摩尔电导率，再由直线斜率和截距求 Ka。':'用三段基线校正温差，结合电加热功率与时间求摩尔溶解焓。'
+$('hint').textContent=acid?'浓度 (mol/L)　电导率 (S/m)':'时间 (秒)　温度或相对温度 (°C)'
+$('lesson').innerHTML=acid?'示例将 0.105 mol/L 醋酸连续二倍稀释五次。用 KCl 标准液校准，在 25 °C 恒温，按浓度从低到高测量。输入电导率 κ，若仪器显示 μS/cm，先乘 0.0001 换算为 S/m。<p>Λ = κ/(1000c)，以 cΛ 为横轴、1/Λ 为纵轴。截距 b = 1/Λ∞，斜率 k = b²/Ka。这是按浓度近似的结果。</p><details><summary>为什么不能提前修约浓度？</summary>稀释误差会改变截距，而 Ka 与截距平方成正比。</details>':'记录加盐前、溶解后、电加热后的稳定区间 AB、CD、EF。基线区间和参考时刻用分钟，加热起止用秒。请根据自己的曲线确定等面积校正时刻，示例值仅适用于本组数据。<p>分别取盐溶解时刻的 CD − AB 和电加热参考时刻的 EF − CD。C = PΔt/ΔT电，ΔH = −CΔT盐 M/(1000m)。</p><details><summary>为什么不能直接用最低温度计算？</summary>环境热交换会让基线漂移，应比较同一参考时刻外推的两条基线。</details>'
+$('word').href=api+'template.docx';$('csv').href=api+'template.csv'
+const labels=['功率 W','加热开始 s','加热结束 s','质量 g','摩尔质量 g/mol','AB 起 min','AB 止 min','CD 起 min','CD 止 min','EF 起 min','EF 止 min','溶解参考 min','加热参考 min']
+let spec,body,rev=0
+function dirty(){rev++;$('result').hidden=true;$('status').textContent='已修改，请重新计算。';$('err').textContent=''}
+$('data').oninput=$('params').oninput=dirty
+$('file').onchange=async e=>{if(e.target.files.length){$('data').value=await e.target.files[0].text();dirty();e.target.value=''}}
+async function request(op,payload){
+ const r=await fetch(api+op,{method:'POST',headers:{'Content-Type':'application/json','X-WaterLab':'1'},body:payload})
+ if(!r.ok)throw Error((await r.json()).error)
+ return r
+}
+async function calc(){
+ dirty();let token=rev
+ try{
+ const lines=$('data').value.trim().split(/\r?\n/).filter(s=>s.trim())
+ if(lines[0]?.trim().split(/[,\t]/).join(',')===spec.keys.join(','))lines.shift()
+ const rows=lines.map((s,i)=>{let a=s.split(/[,，\t]/);if(a.length!==2||a.some(t=>!t.trim()||!Number.isFinite(+t)))throw Error('第 '+(i+1)+' 行请填两个数值');return a.map(Number)})
+ let payload=JSON.stringify({rows,params:Object.fromEntries(Object.keys(spec.params).map(k=>[k,+$(k).value]))})
+ let d=await (await request('analyze',payload)).json(),img=await (await request('plot',payload)).blob()
+ if(rev!==token)return
+ body=payload;$('status').textContent='已处理 '+rows.length+' 组读数';$('result').hidden=false;$('msg').textContent=''
+ $('stats').innerHTML=Object.entries(d.metrics).map(([k,v])=>'<div>'+k+'<b>'+Number(v).toPrecision(6)+'</b></div>').join('')
+ URL.revokeObjectURL($('plot').src);$('plot').src=URL.createObjectURL(img)
+ $('fit').innerHTML=d.lines.map(([n,a,z,k,b])=>n+'　y = '+k.toPrecision(7)+' x + ('+b.toPrecision(7)+')').join('<br>')
+ $('note').textContent=acid?'Ka = 截距² / 斜率。示例浓度按连续稀释计算，未提前修约。':'绿色为拟合及外推线。参考时刻由用户指定，请核对基线区间。'
+ }catch(e){$('err').textContent=e.message}
+}
+$('calc').onclick=calc
+async function sample(){
+ spec=await (await fetch(api+'example')).json()
+ $('data').value=spec.rows.map(r=>r.join(',')).join('\n')
+ $('params').innerHTML=Object.entries(spec.params).map(([k,v],i)=>'<label>'+labels[i]+'<input type="number" step="any" id="'+k+'" value="'+v+'"></label>').join('')
+ calc()
+}
+$('sample').onclick=sample
+async function save(op,ext){
+ $('origin').disabled=true;$('msg').textContent=op==='origin'?'Origin 正在绘图，请稍候…':'正在生成…'
+ try{let a=document.createElement('a');a.href=URL.createObjectURL(await (await request(op,body)).blob());a.download=slug+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('msg').textContent='已发起下载。'}
+ catch(e){$('msg').textContent=e.message}finally{$('origin').disabled=false}
+}
+sample()</script></html>

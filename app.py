@@ -10,6 +10,10 @@ experiments=[
 
 modules={'vapor-pressure':VaporPressure}
 
+import labs
+experiments.extend(labs.catalog)
+modules.update({'acetic-acid':labs.Lab(labs.acid),'heat-of-solution':labs.Lab(labs.heat)})
+
 class Handler(BaseHTTPRequestHandler):
     send=VaporPressure.send
     log_message=VaporPressure.log_message
@@ -19,7 +23,8 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/api/v1/experiments':return self.send(experiments)
         for item in experiments:
             if path.rstrip('/')=='/experiments/'+item['id']:
-                return self.send((root/(item['id']+'.html')).read_bytes(),'text/html;charset=utf-8')
+                page='vapor-pressure.html' if item['id']=='vapor-pressure' else 'lab.html'
+                return self.send((root/page).read_bytes().replace(b'__TITLE__',item['title'].encode()),'text/html;charset=utf-8')
         self.route('GET')
     def do_POST(self):
         self.route('POST')
