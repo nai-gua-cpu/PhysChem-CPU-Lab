@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#163547;font:16px/1.7 sans-serif}main,header{max-width:780px;margin:auto;padding:14px}header{display:flex;align-items:center;gap:10px;background:white}header img{width:48px}button{font:inherit;border:none;border-radius:9px;padding:9px 12px;background:#e0efec;color:#076256;margin:4px 0}header button{margin-left:auto}nav{background:#113b4d;color:white;padding:20px;border-radius:15px}article,.item{display:block;width:100%;text-align:left;padding:17px;margin:12px 0;background:white;color:#163547;border-radius:15px}h2{margin:5px 0;font-size:21px}h3,summary{color:#08786d}small{color:#537181}nav small{color:#8ed8c7}.tabs{display:flex;gap:5px;margin-top:10px}.tabs button{font-size:14px;flex:1;padding:10px 1px}.active{background:#08786d;color:white}textarea,input{display:block;border:1px solid #b8ccce;border-radius:6px;font-size:16px;padding:8px;width:100%}textarea{height:180px;white-space:pre;overflow:auto}#params{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}canvas{width:100%}#error{color:#b84018}b{overflow-wrap:anywhere}details{margin-bottom:12px}
+</style><header><img src="data:image/png;base64,LOGO_DATA"><b>PhysChem-CPU-Lab</b><button onclick="home()">目录</button></header><main id="app"></main>
+<script>
+const labs=LABS_JSON,$=id=>document.getElementById(id),codes=['04B · 热力学','05 · 电化学','C3 · 热化学'],labels=['功率 W','加热开始 s','加热结束 s','质量 g','摩尔质量 g/mol','AB 起 min','AB 止 min','CD 起 min','CD 止 min','EF 起 min','EF 止 min','溶解参考 min','加热参考 min']
+let id=-1,s,tab=0,results,cache={}
+function remember(){if(id>=0&&tab===1)cache[id]={text:$('input').value,p:Object.fromEntries(Object.keys(s.params).map(k=>[k,$(k).value]))}}
+function home(){remember();id=-1;$('app').innerHTML='<nav><small>物理化学实验室　/　离线版</small><h2>选择实验</h2>预习 · 数据处理 · 报告模板</nav>'+labs.map((v,i)=>'<button class="item" onclick="openLab('+i+')"><small>'+codes[i]+'</small><h2>'+v.notes[0]+'　›</h2>'+v.notes[1]+'</button>').join('');scrollTo(0,0)}
+function backHome(){if(id<0)return false;home();return true}
+function openLab(i){id=i;s=labs[i];tab=0;show(0)}
+function example(){return {text:s.rows.map(r=>r.join(',')).join('\n'),p:s.params}}
+function show(i){
+ remember();tab=i;let n=s.notes,c=cache[id]||example()
+ $('app').innerHTML='<nav><small>'+codes[id]+'</small><h2>'+n[0]+'</h2></nav><div class="tabs">'+['实验预习','数据处理','报告与模板'].map((v,j)=>'<button class="'+(j===i?'active':'')+'" onclick="show('+j+')">'+v+'</button>').join('')+'</div><article id="page"></article>'
+ if(!i)$('page').innerHTML='<h2>'+n[1]+'</h2>'+['实验目的',n[3],'仪器与试剂','操作与记录','数据处理示例'].map((v,j)=>'<h3>0'+(j+1)+'　'+v+'</h3>'+n[[2,4,5,6,7][j]]).join('')+'<h3>06　预习自测</h3><details><summary>'+n[8]+'</summary>'+n[9]+'</details><button class="active" onclick="show(1)">开始处理数据</button>'
+ if(i===2)$('page').innerHTML='<h2>报告与模板</h2>下载英文学习模板，结合自己的记录补充操作、数据与误差讨论。<p><button class="active" onclick="Mobile.save(\'Lab-'+id+'.docx\',s.template)">保存 Word 模板</button> <button onclick="csv(s.keys,[])">空白 CSV</button> <button onclick="csv(s.keys,s.rows)">示例 CSV</button></p>在数据处理页保存图表和结果。需要可编辑的 Origin 工程时，将原始 CSV 导入 Windows 版。'
+ if(i===1){
+ $('page').innerHTML='<h2>原始读数</h2>'+['温度 °C，表压 kPa，大气压 kPa','浓度 mol/L，电导率 S/m','时间 s，温度 °C'][id]+'<p><small>按上方顺序，每行一组，用逗号或制表符分隔。初次显示示例数据。</small></p><button onclick="resetData()">示例</button> <button onclick="Mobile.pick()">导入 CSV</button> <button onclick="clearData()">清空</button><textarea id="input" wrap="off"></textarea><div id="params">'+Object.keys(s.params).map((k,j)=>'<label>'+labels[j]+'<input type="number" step="any" id="'+k+'"></label>').join('')+'</div><button class="active" onclick="calc()">计算并绘图</button> <button onclick="csv(s.keys,read())">保存原始 CSV</button><div id="error"></div><div id="out"></div>'
+ $('input').value=c.text;for(let k in c.p)$(k).value=c.p[k]
+ $('page').oninput=dirty;if(c.text.trim())calc()
+ }
+ scrollTo(0,0)
+}
+function dirty(){$('out').innerHTML='';$('error').textContent=''}
+function resetData(){let c=example();$('input').value=c.text;for(let k in c.p)$(k).value=c.p[k];calc()}
+function clearData(){$('input').value='';dirty()}
+function receive(b){if(!$('input'))return;$('input').value=new TextDecoder().decode(Uint8Array.from(atob(b),v=>v.charCodeAt(0)));calc()}
+function csv(keys,rows){if(!rows)return;let t=[keys,...rows].map(r=>r.join(',')).join('\r\n');Mobile.save('Lab-'+id+'.csv',btoa(t))}
+function check(v,msg){if(!v)throw Error(msg)}
+function read(){
+ try{
+ const lines=$('input').value.trim().split(/\r?\n/).filter(v=>v.trim())
+ if(lines[0]===s.keys.join(','))lines.shift()
+ check(lines.length>=3&&lines.length<=10000,'请填写 3–10000 行有效读数')
+ return lines.map((l,i)=>{let a=l.split(/[,，\t]/);check(a.length===s.keys.length&&a.every(v=>v.trim()&&isFinite(+v)&&Math.abs(+v)<1e8),'请检查第 '+(i+1)+' 行的列数与数值');return a.map(Number)})
+ }catch(e){$('error').textContent=e.message;return null}
+}
+const sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>sum(a)/a.length,fmt=x=>String(+x.toPrecision(7))
+function fit(x,y){
+ let u=avg(x),v=avg(y),xx=sum(x.map(t=>(t-u)**2)),yy=sum(y.map(t=>(t-v)**2)),xy=sum(x.map((t,i)=>(t-u)*(y[i]-v)))
+ check(x.length>=2&&xx>0,'每段至少需要两个不同的横坐标')
+ return [xy/xx,v-u*xy/xx,yy?xy/Math.sqrt(xx*yy):null]
+}
+function analyze(id,rows,p){
+ let x=[],y=[],lines=[],values=[],names=[],points=[],axes=[],extra
+ if(id===0){
+ let T=[],P=[]
+ for(let [t,g,a] of rows){let h=t+273.15,q=a+g;check(h>0&&a>0&&q>0,'绝对温度、绝对压力和气压应为正');T.push(h);P.push(q);x.push(1/h);y.push(Math.log(q));points.push([t,g,a,h,q,1/h,Math.log(q)])}
+ check(new Set(T).size>=3&&new Set(P).size>1,'需要三个不同温度和变化的压力')
+ let [k,b,r]=fit(x,y);lines=[['Fit',Math.min(...x),Math.max(...x),k,b,r]];values=['平均摩尔汽化焓　'+fmt(-.008314*k)+' kJ/mol','斜率　'+fmt(k)+' K'];axes=['1/T (1/K)','ln(P/kPa)'];names=['T_K','P_kPa','invT','lnP']
+ let t0=avg(T),z=T.map(t=>t-t0),z2=z.map(t=>t*t),[m,n]=fit(z,z2),[h,j]=fit(z,P),u=z.map((t,i)=>z2[i]-m*t-n),c=sum(u.map((t,i)=>t*(P[i]-h*z[i]-j)))/sum(u.map(t=>t*t)),B=h-c*m,A=j-c*n
+ let mean=avg(P),r2=1-sum(z.map((t,i)=>(A+B*t+c*t*t-P[i])**2))/sum(P.map(t=>(t-mean)**2))
+ extra={x:T,y:P,axes:['T (K)','P (kPa)'],lines:[['P',Math.min(...T),Math.max(...T),B-2*c*t0,A-B*t0+c*t0*t0,null,c,r2]]}
+ }else if(id===1){
+ for(let [a,g] of rows){check(a>0&&g>0,'浓度和电导率必须为正');let L=g/(1000*a);x.push(a*L);y.push(1/L);points.push([a,g,L,a*L,1/L])}
+ let [k,b,r]=fit(x,y);check(k>0&&b>0,'请检查浓度和电导率，斜率和截距必须为正');lines=[['Fit',Math.min(...x),Math.max(...x),k,b,r]];values=['Ka　'+fmt(b*b/k)+' mol/L','Λ∞　'+fmt(1/b)+' S·m²/mol'];axes=['cΛ (S m²/L)','1/Λ (mol/(S m²))'];names=['Lambda','cLambda','inverseLambda']
+ }else{
+ for(let [t,v] of rows){check(!x.length||t/60>x[x.length-1],'时间须递增');x.push(t/60);y.push(v);points.push([t,v,t/60])}
+ let a=p.salt_min,e=p.elec_min
+ check(Object.values(p).every(v=>v>0&&v<1e8)&&p.start_s<p.end_s&&p.start_s>=rows[0][0]&&p.end_s<=rows[rows.length-1][0]&&x[0]<=p.AB1&&p.AB2<=a&&a<=p.CD1&&p.CD2<=e&&e<=p.EF1&&p.EF2<=Math.max(...x),'请核对参数、参考时刻和基线顺序')
+ for(let [n,l,h] of [['AB',p.AB1,a],['CD',a,e],['EF',e,p.EF2]]){let ok=(_,i)=>x[i]>=p[n+'1']&&x[i]<=p[n+'2'];lines.push([n,l,h,...fit(x.filter(ok),y.filter(ok))])}
+ let f=(j,t)=>lines[j][3]*t+lines[j][4],ds=f(1,a)-f(0,a),de=f(2,e)-f(1,e);check(de>0,'电加热温升必须为正');let C=p.power_W*(p.end_s-p.start_s)/de
+ values=['摩尔溶解焓　'+fmt(-C*ds*p.M/p.mass_g/1000)+' kJ/mol','热容　'+fmt(C)+' J/K','溶解温差　'+fmt(ds)+' K','加热温差　'+fmt(de)+' K'];axes=['Time (min)','Temperature (°C)'];names=['time_min']
+ }
+ return {x,y,lines,values,names,points,axes,extra}
+}
+function calc(){
+ dirty();let rows=read();if(!rows)return
+ try{
+ results=analyze(id,rows,Object.fromEntries(Object.keys(s.params).map(k=>[k,+$(k).value])))
+ $('out').innerHTML='<h3>计算结果</h3><b>'+results.values.join('<br>')+'</b><p>'+results.lines.map(([n,l,h,k,b,r])=>n+'　y = '+fmt(k)+'x '+(b>=0?'+ ':'')+fmt(b)+'<br>r = '+(r===null?'—':fmt(r))+'　R² = '+(r===null?'—':fmt(r*r))).join('<br>')+'</p><button onclick="csv([...s.keys,...results.names],results.points)">导出计算表</button>'
+ plot(results,'Fit');if(results.extra)plot(results.extra,'PT')
+ }catch(e){$('error').textContent=e.message}
+}
+function plot(d,name){
+ let c=document.createElement('canvas');c.width=1500;c.height=1100;let g=c.getContext('2d'),heat=id===2
+ g.fillStyle='white';g.fillRect(0,0,1500,1100)
+ let a=Math.min(...d.x),z=Math.max(...d.x),u=Math.min(...d.y),v=Math.max(...d.y),dx=z-a,dy=v-u
+ a-=dx*.08;z+=dx*.08;u-=dy*.1;v+=dy*(heat?.45:.22)
+ let X=t=>190+(t-a)*1220/(z-a),Y=p=>930-(p-u)*855/(v-u)
+ g.strokeStyle='black';g.lineWidth=2;g.strokeRect(190,75,1220,855)
+ function text(s,x,y,align='left',w=1100){g.fillStyle='black';g.textAlign=align;g.font='30px serif';g.fillText(s,x,y,w)}
+ for(let i=0;i<=5;i++){text(String(+(a+(z-a)*i/5).toPrecision(5)),190+244*i,975,'center',205);text(String(+(u+(v-u)*i/5).toPrecision(5)),172,940-171*i,'right',116)}
+ text(d.axes[0],800,1050,'center');g.save();g.translate(42,510);g.rotate(-Math.PI/2);text(d.axes[1],0,0,'center');g.restore()
+ g.fillStyle=heat?'#333':'#20394e';d.x.forEach((x,i)=>{let r=heat?2:9;g.fillRect(X(x)-r,Y(d.y[i])-r,2*r,2*r)})
+ d.lines.forEach(([n,l,h,k,b,r,q=0,r2],j)=>{
+ g.strokeStyle=heat?'#222':'#d43d12';g.lineWidth=3;g.setLineDash(heat?[10,7]:[]);g.beginPath()
+ for(let i=0;i<=120;i++){let x=l+(h-l)*i/120;g.lineTo(X(x),Y(b+k*x+q*x*x))}g.stroke()
+ if(heat&&j<2){let next=d.lines[j+1];g.beginPath();g.moveTo(X(h),Y(b+k*h));g.lineTo(X(h),Y(next[3]*h+next[4]));g.stroke()}
+ let eq=(q?fmt(q)+'x² '+(k>=0?'+ ':''):'')+fmt(k)+'x '+(b>=0?'+ ':'')+fmt(b)
+ if(heat)text(n+'   T = '+eq.replace('x','t')+'    r = '+(r===null?'—':fmt(r))+'    R² = '+(r===null?'—':fmt(r*r)),225,127+46*j)
+ else{
+ let start=k<0&&name==='Fit'?770:220;g.setLineDash([]);g.strokeStyle='black';g.lineWidth=1
+ let rows=[['Parameter','Value'],['Model','y = '+eq],['n',d.x.length],...(r===null?[]:[['Pearson r',fmt(r)]]),['R²',fmt(r2??r*r)]]
+ rows.forEach(([key,val],i)=>{let y=100+i*45;g.strokeRect(start,y,160,45);g.strokeRect(start+160,y,445,45);text(key,start+6,y+33,'left',147);text(val,start+170,y+33,'left',425)})
+ }
+ })
+ $('out').append(c);let btn=document.createElement('button');btn.textContent='保存 '+name+' 图片';btn.onclick=()=>Mobile.save('Lab-'+id+'-'+name+'.png',c.toDataURL().split(',')[1]);$('out').append(btn)
+}
+home()
+</script></html>
