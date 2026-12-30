@@ -1,5 +1,9 @@
 # PhysChem-CPU-Lab
 
+在 [下载页](https://github.com/nai-gua-cpu/PhysChem-CPU-Lab/releases/tag/v0.5.0) 选择系统对应的文件。Mac 下载 macOS.zip，Linux 下载 Linux.zip，解压后用浏览器打开 PhysChem-CPU-Lab.html。Ubuntu、Debian 可选 Linux-all.deb。安卓下载 APK。离线版支持三个实验、CSV、图表、Word 空白模板，关闭页面前记得导出。Origin 工程和带结果的 Word 草稿由 Windows 版生成。
+
+构建离线版时，安装 requirements.txt 中的依赖，在仓库根目录依次运行 `python android/assets.py build/assets` 和 `python desktop_offline.py build/assets dist`。
+
 物理化学实验学习平台。打开首页选择实验，可预习、处理数据、获取模板和导出报告。
 
 Windows 64 位用户直接从 [Releases](https://github.com/nai-gua-cpu/PhysChem-CPU-Lab/releases) 下载 EXE，双击打开，无需安装 Python。使用 Origin 绘图需要本机已激活的 Origin。退出时点击网页右上角的退出按钮。
