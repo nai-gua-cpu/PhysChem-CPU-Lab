@@ -57,32 +57,8 @@ def analyze(spec,d):
     return dict(title=spec['title'],params=p,metrics=metrics,rows=rows,lines=lines,labels=labels,X=X.tolist(),Y=Y.tolist())
 
 def picture(d):
-    im=Image.new('RGB',(1280,650),'white')
-    g=ImageDraw.Draw(im)
-    f=ImageFont.load_default(size=22)
-    x,y=d['X'],d['Y']
-    l,h=min(x),max(x)
-    ys=y+[k*t+b for _,a,z,k,b in d['lines'] for t in (a,z)]
-    u,v=min(ys),max(ys)
-    def pos(i,j):return 165+980*(i-l)/(h-l),525-430*(j-u)/(v-u)
-    for i in range(5):
-        a,b=l+(h-l)*i/4,u+(v-u)*i/4
-        X,Y=pos(a,b)
-        g.line((145,Y,1170,Y),'#dce6ec',2)
-        g.text((135,Y),f'{b:.5g}','black',f,anchor='rm')
-        g.text((X,562),f'{a:.5g}','black',f,anchor='mm')
-    for a,b in zip(x,y):
-        X,Y=pos(a,b)
-        g.circle((X,Y),4 if len(x)>100 else 8,'#dc6b31')
-    for name,a,z,k,b in d['lines']:
-        g.line((pos(a,k*a+b),pos(z,k*z+b)),'#037b75',4)
-    g.text((140,22),d['labels'][1],'black',f)
-    g.text((650,610),d['labels'][0],'black',f,anchor='mm')
-    buf=BytesIO()
-    from annotations import annotated
-    im=annotated(im,d)
-    im.save(buf,'PNG')
-    return buf.getvalue()
+    from annotations import render
+    return render(d)
 
 def document(d,img=None):
     doc=Document()
