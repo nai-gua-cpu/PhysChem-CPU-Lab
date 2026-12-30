@@ -31,6 +31,8 @@ def graph(result,linear):
         X,Y=xy(*p)
         draw.ellipse((X-8,Y-8,X+8,Y+8),'#e57931')
     f=BytesIO()
+    from annotations import annotated
+    im=annotated(im,result,linear)
     im.save(f,'PNG')
     return f.getvalue()
 

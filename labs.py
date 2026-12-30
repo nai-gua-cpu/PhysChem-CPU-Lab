@@ -79,6 +79,8 @@ def picture(d):
     g.text((140,22),d['labels'][1],'black',f)
     g.text((650,610),d['labels'][0],'black',f,anchor='mm')
     buf=BytesIO()
+    from annotations import annotated
+    im=annotated(im,d)
     im.save(buf,'PNG')
     return buf.getvalue()
 

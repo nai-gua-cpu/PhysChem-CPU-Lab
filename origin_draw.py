@@ -1,4 +1,5 @@
 import sys,contextlib
+from annotations import origin_label
 from pathlib import Path
 def draw(result):
     with contextlib.redirect_stdout(sys.stderr):
@@ -30,7 +31,7 @@ def draw(result):
                 layer.axis('x').title=xl
                 layer.axis('y').title=yl
                 layer.rescale()
-                layer.lt_exec('legend -r;')
+                origin_label(layer,result)
                 gp.save_fig(str(Path.cwd()/'Fit.png'),width=2400)
                 op.save(str(Path.cwd()/'WaterLab.opju'))
                 return 'OK'
@@ -58,7 +59,7 @@ def draw(result):
                 layer.axis('x').title=xlabel
                 layer.axis('y').title=ylabel
                 layer.rescale()
-                layer.lt_exec('legend -r;')
+                origin_label(layer,result,j==1)
                 gp.save_fig(str(Path.cwd()/(name+'.png')),width=2400)
             op.save(str(Path.cwd()/'WaterLab.opju'))
             return 'OK'

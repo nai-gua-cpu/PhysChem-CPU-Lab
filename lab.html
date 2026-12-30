@@ -9,15 +9,13 @@
 
 <style>nav{display:block}textarea{height:214px;padding:10px;font:15px/1.6 monospace}#params{display:grid;grid-template-columns:1fr 1fr;gap:6px}input{border:1px solid #dce6ec;border-radius:5px}#err{color:#aa4422}.metrics{overflow-wrap:anywhere}label{font-size:13px}</style>
 <nav><small id="code"></small><h1>__TITLE__</h1><div id="intro"></div></nav>
-<main><div class="bar"><button onclick="$('study').open=!$('study').open">实验预习</button><a class="btn" id="word">获取 Word 模板</a><a class="btn" id="csv">获取 CSV 模板</a></div>
-<details id="study"><summary>查看原理、操作与自测</summary><article id="lesson"></article></details>
-<section class="grid"><article><h2>原始数据</h2><small id="hint"></small>
+<main><div class="bar" id="tabs"><button>实验预习</button><button>数据处理</button><button>报告与模板</button></div><section id="study"><article id="lesson"></article></section><section class="grid"><article><h2>原始数据</h2><small id="hint"></small>
 <div class="bar"><button id="sample">载入示例</button><label class="btn">导入 CSV<input hidden type="file" accept=".csv,.txt" id="file"></label><button onclick="$('data').value='';dirty()">清空读数</button></div>
 <textarea id="data" spellcheck="false" aria-label="两列读数"></textarea>
 <small>每行两列，用逗号或制表符分隔。可从 Excel 直接粘贴。</small>
 <div id="params"></div><div class="bar"><button class="go" id="calc">计算并绘图</button></div><div id="err" role="alert"></div></article>
 <article><h2>分析结果</h2><p id="status">请录入数据并计算。</p><div id="result" hidden><div class="metrics" id="stats"></div><img id="plot" alt="实验数据与拟合线"><div id="fit"></div><small id="note"></small>
-<div class="bar"><button onclick="save('csv','csv')">处理后 CSV</button><button onclick="save('plot','png')">图片</button><button onclick="save('report','docx')">Word 草稿</button><button class="go" id="origin" onclick="save('origin','zip')">用 Origin 绘图并下载</button></div><p id="msg"></p></div></article></section></main>
+<div class="bar"><button onclick="save('csv','csv')">处理后 CSV</button><button onclick="save('plot','png')">图片</button><button onclick="save('report','docx')">Word 草稿</button><button class="go" id="origin" onclick="save('origin','zip')">用 Origin 绘图并下载</button></div><p id="msg"></p></div></article></section><section id="tpl"><article><h2>报告与模板</h2><p>下载空白学习模板或原始数据表。填写自己的数据后，在数据处理页导出包含图表、拟合参数和结果的 Word 草稿。</p><div class="bar"><a class="btn go" id="word">空白 Word 模板</a><a class="btn" id="csv">数据录入 CSV</a><button onclick="location.hash='data-entry'">返回数据处理</button></div><h3>讨论怎么写</h3><p id="advice"></p></article></section></main>
 <script>const $=id=>document.getElementById(id)
 fetch('/desktop').then(r=>r.json()).then(d=>$('quit').hidden=!d.exe)
 $('quit').onclick=async()=>{
@@ -32,7 +30,6 @@ const slug=location.pathname.split('/')[2],api='/api/v1/experiments/'+slug+'/',a
 $('code').textContent=acid?'05　/　电化学':'C3　/　热化学'
 $('intro').textContent=acid?'从电导率求摩尔电导率，再由直线斜率和截距求 Ka。':'用三段基线校正温差，结合电加热功率与时间求摩尔溶解焓。'
 $('hint').textContent=acid?'浓度 (mol/L)　电导率 (S/m)':'时间 (秒)　温度或相对温度 (°C)'
-$('lesson').innerHTML=acid?'示例将 0.105 mol/L 醋酸连续二倍稀释五次。用 KCl 标准液校准，在 25 °C 恒温，按浓度从低到高测量。输入电导率 κ，若仪器显示 μS/cm，先乘 0.0001 换算为 S/m。<p>Λ = κ/(1000c)，以 cΛ 为横轴、1/Λ 为纵轴。截距 b = 1/Λ∞，斜率 k = b²/Ka。这是按浓度近似的结果。</p><details><summary>为什么不能提前修约浓度？</summary>稀释误差会改变截距，而 Ka 与截距平方成正比。</details>':'记录加盐前、溶解后、电加热后的稳定区间 AB、CD、EF。基线区间和参考时刻用分钟，加热起止用秒。请根据自己的曲线确定等面积校正时刻，示例值仅适用于本组数据。<p>分别取盐溶解时刻的 CD − AB 和电加热参考时刻的 EF − CD。C = PΔt/ΔT电，ΔH = −CΔT盐 M/(1000m)。</p><details><summary>为什么不能直接用最低温度计算？</summary>环境热交换会让基线漂移，应比较同一参考时刻外推的两条基线。</details>'
 $('word').href=api+'template.docx';$('csv').href=api+'template.csv'
 const labels=['功率 W','加热开始 s','加热结束 s','质量 g','摩尔质量 g/mol','AB 起 min','AB 止 min','CD 起 min','CD 止 min','EF 起 min','EF 止 min','溶解参考 min','加热参考 min']
 let spec,body,rev=0
@@ -73,4 +70,18 @@ async function save(op,ext){
  try{let a=document.createElement('a');a.href=URL.createObjectURL(await (await request(op,body)).blob());a.download=slug+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('msg').textContent='已发起下载。'}
  catch(e){$('msg').textContent=e.message}finally{$('origin').disabled=false}
 }
-sample()</script></html>
+$('advice').textContent=acid?'结合截距和浓度误差，讨论稀释、残液和温度对 Ka 的影响。':'记录选取基线的依据，并说明调整参考时刻后溶解焓如何变化。'
+sample()
+const tabs=Array.from($('tabs').children),pages=Array.from(document.querySelectorAll('main>section'))
+function showPage(){
+ let i=['#preview','#data-entry','#templates'].indexOf(location.hash)
+ if(i<0)i=0
+ pages.forEach((s,j)=>s.hidden=i!==j)
+ tabs.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})
+}
+tabs.forEach((b,i)=>b.onclick=()=>{location.hash=['preview','data-entry','templates'][i]})
+window.addEventListener('hashchange',showPage);showPage()
+const lesson=[["醋酸电离平衡常数测定", "区分电导率和摩尔电导率", "稀释时，单位体积的离子数和每摩尔醋酸的电离比例会同时变化。用同一温度下的一组浓度和电导率，观察这两种变化怎样影响读数。", "把稀释定律变成一条直线", "用 κ 表示电导率，c 表示浓度。稀释促进弱酸电离，摩尔电导率 Λ 随之增大。在忽略活度等影响的近似下，电离度可由 Λ/Λ∞ 估算。以 cΛ 为横坐标、1/Λ 为纵坐标，截距 b 给出 1/Λ∞，斜率 k 给出 b²/Ka。", "准备电导率仪、电极、恒温水浴、移液管和容量瓶。示例使用 0.010 mol/L KCl 标准液校准。记录仪器显示的是电导还是电导率，确认电极常数是否已经由仪器应用。", "示例从 0.105 mol/L 母液开始，连续二倍稀释五次，保留六份样品。在 25.0 °C 水浴中平衡约 10 分钟。清洗电极后由稀到浓测量，每次记录浓度、温度、稳定读数和单位。", "仪器若显示 633 μS/cm，换算后为 0.0633 S/m。浓度用 mol/L 时，Λ = κ/(1000c)。拟合前用完整稀释比例计算浓度，最后由 b²/k 得到浓度近似下的 Ka。", "为什么优先测最稀的一份？", "浓溶液残留会显著改变稀溶液的读数。即使相关系数很高，仍要检查稀释步骤、电极残液和温度偏差。截距在计算中被平方，小偏差也会影响结果。"], ["硝酸钾溶解热测定", "用一次电加热标定量热计", "硝酸钾溶解时溶液降温。只知道降低了多少度，还不能直接得出吸收了多少热量。再向同一体系输入已知电能，就能从温升估算体系的有效热容。", "在同一时刻比较两条基线", "量热计和外界不断交换热量。选取加盐前 AB、溶解后 CD 和加热结束后 EF 三段平稳区间，分别拟合温度对时间的直线。按课程规定的雷诺等面积方法确定两个参考时刻，在相应时刻比较外推温度。", "准备量热计、搅拌器、温度记录装置、加热装置、天平和干燥的硝酸钾。记录加料前后质量差。示例使用 220 mL 水和 3.3475 g 硝酸钾。", "保持搅拌并先记录一段基线，加入样品后连续采集，待温度重新呈稳定趋势再进行电加热。记录功率、开始和结束时间。停止加热后继续采集，给第三段基线留出足够数据。", "示例每 2 秒记录一次，选 8–12、23–27 和 37–40 分钟拟合。分别在 12.77 和 32.12 分钟取 CD−AB 与 EF−CD。电能为 2.00 × (2149−1667) = 964 J。用电能除以校正温升求热容，再把溶解吸热量换算到每摩尔。软件需要手动填写参考时刻。", "为什么不能直接把最低温度减去初始温度？", "两个读数之间既有溶解吸热，也有环境热交换。比较同一参考时刻的外推值能减小漂移影响。示例中溶解温差为负，计算得到的溶解焓为正。"]]
+const n=lesson[acid?0:1]
+$('lesson').innerHTML=`<small>依据本实验报告整理 · 示例条件请按课程要求调整</small><h2>${n[1]}</h2><h3>01　实验目的</h3><p>${n[2]}</p><h3>02　原理 · ${n[3]}</h3><p>${n[4]}</p><h3>03　仪器与试剂</h3><p>${n[5]}</p><h3>04　操作与记录</h3><p>${n[6]}</p><h3>05　数据处理示例</h3><p>${n[7]}</p><h3>06　讨论与自测</h3><details><summary>${n[8]}</summary>${n[9]}</details><div class="bar"><button class="go" onclick="location.hash='data-entry'">开始处理数据 →</button></div>`
+</script></html>

@@ -8,12 +8,7 @@
 <header><a class="brand" href="/logo.png" target="_blank" title="查看原图与署名"><img src="/logo.png" alt="PhysChem CPU Lab"><strong>PhysChem-CPU-Lab</strong></a><a href="/">← 实验目录</a><a href="/docs" target="_blank">API 文档 ↗</a><button hidden id="quit">退出</button></header>
 <nav><div><small>EXPERIMENT　04B　 /　热力学</small><h1>纯水饱和蒸气压测定</h1>从沸点与压力读数，求水的平均摩尔汽化焓。</div>
 <svg viewBox="0 0 320 160" fill="none" stroke="#66cebd"><path d="M20 135H304M20 135V15" opacity=".5"/><path d="M26 126Q180 122 290 15" stroke-width="3"/><g fill="#ffbf79" stroke="#103547" stroke-width="3"><circle cx="45" cy="125" r="6"/><circle cx="108" cy="115" r="6"/><circle cx="172" cy="95" r="6"/><circle cx="224" cy="67" r="6"/><circle cx="283" cy="22" r="6"/></g></svg></nav>
-<main><div class="bar" id="tabs"><button>实验预习</button><button class="on">数据处理</button><button>报告与模板</button></div>
-<section id="study" hidden><article><h2>为什么减压后水能在更低温度沸腾？</h2><p>当水的饱和蒸气压达到外界压力，液体内部的气泡就可以持续生长。外压越低，达到这一条件所需的温度越低。</p>
-<h3>测量时记录什么</h3>按课程要求检查装置气密性和冷凝水。在每个压力下等沸腾状态、温度和压力稳定后，记录温度、带符号的表压以及当时的大气压。温度有波动时记录读数范围和取平均的方法。阀门操作以现场指导为准。
-<h3>怎样读两张图</h3>P–T 图的二次曲线仅描述测量区间内的变化。若蒸气近似理想气体、液体摩尔体积可忽略且区间内汽化焓近似恒定，则 ln(P/kPa) = −ΔH/(RT) + b。以 1/T 为横轴，直线斜率为 −ΔH/R。
-<h3>预习自测</h3><details><summary>表压 −68.00 kPa，大气压 101.52 kPa，可以直接对表压取对数吗？</summary>不可以。先相加得到绝对压力 33.52 kPa，再计算 ln(33.52) ≈ 3.51214。</details><details><summary>把摄氏温度直接取倒数会怎样？</summary>线性关系使用热力学温度，需先加 273.15。直接取摄氏温度的倒数会改变斜率，使汽化焓失去正确的物理意义。</details></article></section>
-<section class="grid"><article><h2>原始读数　<small id="source"></small></h2><small>温度用 °C，压力用 kPa。保留表压正负号，不做仪器校正。</small>
+<main><div class="bar" id="tabs"><button>实验预习</button><button>数据处理</button><button>报告与模板</button></div><section id="study"><article id="lesson"></article></section><section class="grid"><article><h2>原始读数　<small id="source"></small></h2><small>温度用 °C，压力用 kPa。保留表压正负号，不做仪器校正。</small>
 <div class="bar"><button onclick="example()">载入示例</button><label class="btn">导入 CSV / Excel<input hidden type="file" accept=".csv,.xlsx" onchange="upload(this)"></label><button onclick="loadRows([{}, {}, {}],'手动输入')">清空</button></div>
 <table><thead><tr><th>#</th><th>温度</th><th>表压</th><th>大气压</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 <div class="bar"><button onclick="addRow()">＋ 添加一行</button><button class="go" onclick="calculate()">计算并绘图</button><a href="/api/v1/template.csv">空白 CSV</a></div><div id="msg" role="alert"></div></article>
@@ -58,10 +53,6 @@ async function originDownload(){
  state.textContent='已发起下载。解压后双击 WaterLab.opju 即可编辑图表。'
  }catch(e){state.textContent=e.message}finally{btn.disabled=false}
 }
-Array.from($('tabs').children).forEach((btn,i)=>btn.onclick=()=>{
- document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
- for(const b of $('tabs').children)b.classList.toggle('on',btn===b)
-})
 function dirty(){
  body=null
  if(!$('originBtn').disabled)$('originState').textContent=originHint
@@ -115,5 +106,18 @@ async function printResult(){
  await Promise.all(Array.from($('paper').querySelectorAll('img'),i=>i.decode()));window.print();$('paper').replaceChildren()
 }
 example()
+
+const tabs=Array.from($('tabs').children),pages=Array.from(document.querySelectorAll('main>section'))
+function showPage(){
+ let i=['#preview','#data-entry','#templates'].indexOf(location.hash)
+ if(i<0)i=0
+ pages.forEach((s,j)=>s.hidden=i!==j)
+ tabs.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})
+}
+tabs.forEach((b,i)=>b.onclick=()=>{location.hash=['preview','data-entry','templates'][i]})
+window.addEventListener('hashchange',showPage);showPage()
+const lesson=["纯水饱和蒸气压测定", "用压力改变沸点", "把外压降低，水就能在低于常压沸点的温度沸腾。实验要找到一系列稳定沸腾时的温度和绝对压力，再估算这一温区内的平均摩尔汽化焓。", "先认清压力表上的零点", "真空表显示相对大气压的差值，读数为零表示系统与外界等压。稳定沸腾且不凝性气体影响很小时，系统绝对压力可近似看作饱和蒸气压。蒸气近似理想、液相体积可忽略且汽化焓近似不变时，ln(P/kPa) 对 1/T 呈直线。", "三口烧瓶、回流冷凝管、真空泵、真空表、气压计、数字温度计与纯水。先辨认通往真空泵和大气的阀门，按现场要求检查气密性，确认冷凝水循环正常。", "每次调压后，等待沸腾、温度和压力都趋于稳定。记录同一时刻的温度、带正负号的表压与当地大气压。逐步提高压力，最后记录与大气相通时的沸点。示例从 −68.00 kPa 开始，实际起点按装置和课程要求确定。", "示例第一组读数为 69.01 °C、−68.00 kPa 和 101.52 kPa。先换算得 342.16 K 和 33.52 kPa，再求倒数和自然对数。用线性图的斜率乘以 −R 求汽化焓。P–T 图中的二次拟合只描述趋势。", "为什么温度显示取平均后，结果还可能偏低？", "平均可以减小随机波动，却无法排除温度计响应滞后。还应检查装置中是否残留空气，以及调压后是否充分平衡。"]
+const n=lesson
+$('lesson').innerHTML=`<small>依据本实验报告整理 · 示例条件请按课程要求调整</small><h2>${n[1]}</h2><h3>01　实验目的</h3><p>${n[2]}</p><h3>02　原理 · ${n[3]}</h3><p>${n[4]}</p><h3>03　仪器与试剂</h3><p>${n[5]}</p><h3>04　操作与记录</h3><p>${n[6]}</p><h3>05　数据处理示例</h3><p>${n[7]}</p><h3>06　讨论与自测</h3><details><summary>${n[8]}</summary>${n[9]}</details><div class="bar"><button class="go" onclick="location.hash='data-entry'">开始处理数据 →</button></div>`
 </script></html>
 
