@@ -21,6 +21,6 @@ $('quit').onclick=async()=>{
 
 fetch('/api/v1/experiments').then(r=>r.json()).then(items=>{
  $('count').textContent=items.length+' 个实验'
- $('list').innerHTML=items.map(e=>`<a class="card" href="/experiments/${e.id}"><b>实验 ${e.code}　 /　${e.category}</b><h2>${e.title}</h2><p>${e.description}</p><span>进入实验　→</span></a>`).join('')
+ $('list').innerHTML=items.map(e=>`<a class="card" href="/experiments/${e.id}"><b>实验 ${e.code}　 /　${e.category}</b><h2>${e.title}</h2><p>${e.description}</p><span>进入实验　→</span></a>`).join('')+'<a class="card" href="/quiz"><b>综合练习　 /　单项选择</b><h2>物化实验测试题</h2><p>10 题 · 每题 10 分 · 交卷后查看成绩与错题</p><span>开始答题　→</span></a>'
 })
 </script></html>

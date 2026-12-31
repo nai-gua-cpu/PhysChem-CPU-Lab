@@ -16,4 +16,4 @@ for i,spec in enumerate(specs):
  data.append(dict(**spec,notes=items[i],template=enc(vp.report() if not i else labs.document(spec))))
 import glycine,adsorption
 page=(src/'android/mobile.html').read_text('utf8')
-(dest/'index.html').write_text(page.replace('LAB_PLOT_JS',(src/'resin/plot.js').read_text('utf8')).replace('RESIN_HTML',enc(adsorption.page().encode())).replace('GLY_HTML',enc(glycine.page().encode())).replace('LABS_JSON',json.dumps(data)).replace('LOGO_DATA',enc((src/'logo.png').read_bytes())),'utf8')
+(dest/'index.html').write_text(page.replace('QUIZ_HTML',enc((src/'quiz.html').read_bytes())).replace('LAB_PLOT_JS',(src/'resin/plot.js').read_text('utf8')).replace('RESIN_HTML',enc(adsorption.page().encode())).replace('GLY_HTML',enc(glycine.page().encode())).replace('LABS_JSON',json.dumps(data)).replace('LOGO_DATA',enc((src/'logo.png').read_bytes())),'utf8')

@@ -24,6 +24,7 @@ class Handler(BaseHTTPRequestHandler):
     log_message=VaporPressure.log_message
     def do_GET(self):
         path=self.path.split('?')[0]
+        if path.rstrip('/')=='/quiz':return self.send((root/'quiz.html').read_bytes(),'text/html;charset=utf-8')
         if path=='/':return self.send((root/'index.html').read_bytes(),'text/html;charset=utf-8')
         if path=='/api/v1/experiments':return self.send(experiments)
         if path.rstrip('/')=='/experiments/glycine':return self.send(glycine.page().encode(),'text/html;charset=utf-8')

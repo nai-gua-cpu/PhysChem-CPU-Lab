@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物化实验测试题 · PhysChem-CPU-Lab</title>
+<style>
+*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:14px;background:#f1f5f6;color:#163547;font:16px/1.7 sans-serif}
+header,article{padding:20px;border-radius:15px;background:white;margin-bottom:12px}header{background:#113b4d;color:white}small{color:#8ed8c7}h1,h2{font-size:21px;margin:5px 0}h2{font-size:18px}h3{font-size:16px;margin:0;color:#08786d}a{color:#08786d}button{font:inherit;background:#e0efec;color:#076256;border:0;border-radius:9px;cursor:pointer;padding:9px 13px}button:disabled{opacity:.45;cursor:default}.primary,.answered{color:white;background:#08786d}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+progress{display:block;width:100%;height:7px;margin-top:12px;accent-color:#8ed8c7}
+#numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:15px 3px}#numbers button{padding:6px 0}button[aria-current=true]{outline:2px solid #113b4d;outline-offset:2px}
+label{display:flex;align-items:center;gap:10px;padding:12px;margin:10px 0;border:1px solid #cbdadc;border-radius:10px;cursor:pointer}label:has(:checked){border-color:#08786d;background:#edf8f5}input{accent-color:#08786d;width:18px;height:18px;flex-shrink:0}
+.formula{font:italic 21px Georgia,serif;background:#f1f5f6;text-align:center;border-radius:9px;padding:12px;margin:10px auto}
+.bad{color:#a13713}.score{font-size:36px;font-weight:bold;color:#08786d}footer{text-align:center;color:#466470}ol{padding-left:24px;font-weight:normal;font-size:16px}
+@media(max-width:520px){#numbers{grid-template-columns:repeat(5,1fr)}article{padding:15px}button{padding:9px 11px}}
+</style>
+<a id="back" href="/">← 实验目录</a>
+<header><small>物理化学实验室　/　单项选择</small><h1>物化实验测试题</h1><div class="row"><span>10 题 · 每题 10 分</span><span id="count"></span></div><progress max="10" value="0"></progress></header>
+<main></main><footer>有问题或疑问，欢迎随时联系　QQ 3496523362</footer>
+<script>
+const bank=[
+['溶解热测定实验','溶解热测定实验中正式实验之前需要准备好：',['盐、水、调好搅拌速度、调好加热功率','盐、水、调好搅拌速度、调好加热时间','盐、水、调好搅拌时间、调好加热功率','盐、水、调好搅拌时间、调好加热时间'],'A'],
+['溶解热测定实验的适用性','溶解热测定实验不可以用于测定酸碱中和反应的中和热（已知放热）的原因：',['溶解吸热，中和放热','中和反应更复杂','溶解过程更复杂','两者之间没有关系'],'A'],
+['大孔树脂吸附量计算','在大孔树脂对根皮苷溶液的吸附实验中，求算吸附量时用公式：<div class="formula">a = (c₀ − cₜ) × 100 / m</div>其中 m 是指加入到实验体系中的：',['吸附剂大孔树脂的质量','吸附质大孔树脂的质量','吸附剂根皮苷的质量','吸附质根皮苷的质量'],'A'],
+['大孔树脂吸附原理','在大孔树脂对根皮苷溶液的吸附实验中，下列说法正确的是：',['大孔树脂只吸附根皮苷分子','大孔树脂只吸附水分子','大孔树脂经过预处理已经达到吸附饱和','大孔树脂会同时吸附溶质和溶剂'],'D'],
+['甘氨酸量子化学计算','使用量子化学方法研究甘氨酸分子在气相环境中的“两性离子构象-中性构象”的质子转移过程中，需要得到甘氨酸分子的：',['两性离子构象','中性构象','过渡态','以上都需要'],'D'],
+['甘氨酸量子化学计算结果','在甘氨酸分子的量化计算实验中获得了哪些结果：',['甘氨酸的理论红外光谱','甘氨酸的理论紫外光谱','甘氨酸的实验红外光谱','甘氨酸在液体中的最优构象'],'A'],
+['弱电解质电离平衡常数测定','电导法测定弱电解质的电离平衡常数中，电离度是利用下列哪个物理量求算的：',['电导率','吸光度','摩尔电导率','电导'],'C'],
+['醋酸电离平衡常数测定实验步骤','弱电解质电离平衡常数测定实验的实验步骤如下：<ol><li>定容法制备不同浓度醋酸溶液</li><li>由浓到稀测定醋酸溶液的电导率</li><li>用标准溶液标定电导池常数</li><li>由稀到浓测定醋酸溶液的电导率</li><li>恒温水浴的温度设定为 25/30℃</li></ol>正确的步骤为：',['2-3-1-4','5-1-3-2','5-1-3-4','1-5-3-2'],'C'],
+['液体蒸气压测定','在“液体蒸气压的测定”实验中，公式<div class="formula">d ln p / dT = ΔH / (RT²)</div>中的 ΔH 的含义是：',['摩尔溶解焓','摩尔稀释焓','摩尔蒸发焓','摩尔吸附焓'],'C'],
+['液体蒸气压测定方法','液体蒸气压测定实验方法不能用于哪个选项液体蒸气压的测定：',['水','苯','乙醇-环己烷溶液','乙酸乙酯'],'C']]
+const $=s=>document.querySelector(s),main=$('main'),letters='ABCD',embedded=window!==parent
+$('#back').hidden=embedded
+const state=embedded?(parent.quizState??={}):{}
+function reset(){
+ state.answers=bank.map(()=>'');state.done=false;show(0)
+}
+function update(){
+ const n=state.answers.filter(Boolean).length
+ $('#count').textContent='已答 '+n+' / '+bank.length
+ $('progress').value=n
+ document.querySelectorAll('#numbers button').forEach((b,i)=>{
+  b.className=state.answers[i]?'answered':''
+  b.setAttribute('aria-label','第 '+(i+1)+' 题，'+(state.answers[i]?'已答':'未答'))
+ })
+}
+function topPage(){(embedded?parent:window).scrollTo(0,0)}
+function show(i){
+ state.i=i
+ const [name,stem,options]=bank[i]
+ main.innerHTML='<nav id="numbers" aria-label="答题卡">'+bank.map((_,j)=>'<button onclick="show('+j+')" aria-current="'+(j===i)+'">'+(j+1)+'</button>').join('')+'</nav>'+
+ '<article><h3>第 '+(i+1)+' 题　·　'+name+'</h3><h2 id="stem">'+stem+'</h2><div role="radiogroup" aria-labelledby="stem">'+options.map((v,j)=>'<label><input type="radio" name="option" value="'+letters[j]+'" '+(state.answers[i]===letters[j]?'checked':'')+'><b>'+letters[j]+'</b>'+v+'</label>').join('')+'</div></article>'+
+ '<div class="row"><button onclick="show('+(i-1)+')" '+(!i?'disabled':'')+'>上一题</button><button onclick="show('+(i+1)+')" '+(i===bank.length-1?'disabled':'')+'>下一题</button><button class="primary" onclick="submitQuiz()">交卷</button></div><div id="notice" role="status"></div>'
+ main.onchange=e=>{state.answers[i]=e.target.value;$('#notice').replaceChildren();update()}
+ update();topPage()
+}
+function submitQuiz(){
+ const missing=state.answers.flatMap((a,i)=>a?[]:[i+1])
+ if(missing.length){
+  $('#notice').innerHTML='<p>第 '+missing.join('、')+' 题还未作答，空题按 0 分计。</p><div class="row"><button onclick="show('+(missing[0]-1)+')">去补答</button><button onclick="review()">确认交卷</button></div>'
+  return
+ }
+ review()
+}
+function review(){
+ state.done=true
+ const ok=bank.map((q,i)=>state.answers[i]===q[3]),n=ok.filter(Boolean).length
+ const answer=(q,a)=>a?a+' · '+q[2][letters.indexOf(a)]:'未作答'
+ main.innerHTML='<article><h3>本次成绩</h3><div class="score">'+n*10+' 分</div><p>答对 '+n+' 题　答错 '+(state.answers.filter(Boolean).length-n)+' 题　未答 '+state.answers.filter(a=>!a).length+' 题</p><div class="row"><button class="primary" onclick="reset()">重新答题</button><button id="wrong">只看错题和未答题</button></div></article>'+
+ bank.map((q,i)=>'<article class="'+(ok[i]?'correct':'incorrect')+'"><h3 class="'+(ok[i]?'':'bad')+'">第 '+(i+1)+' 题 · '+(ok[i]?'正确':state.answers[i]?'错误':'未答')+'</h3><h2>'+q[1]+'</h2>你的选择　'+answer(q,state.answers[i])+'<br>正确答案　'+answer(q,q[3])+'</article>').join('')
+ $('#wrong').hidden=n===bank.length
+ $('#wrong').onclick=e=>{
+  let hide=e.target.textContent!=='查看全部'
+  main.querySelectorAll('.correct').forEach(el=>el.hidden=hide)
+  e.target.textContent=hide?'查看全部':'只看错题和未答题'
+ }
+ update();topPage()
+}
+if(!state.answers)reset();else if(state.done)review();else show(state.i)
+</script></html>
