@@ -6,8 +6,8 @@
 const labs=LABS_JSON,$=id=>document.getElementById(id),codes=['04B · 热力学','05 · 电化学','C3 · 热化学'],labels=['功率 W','加热开始 s','加热结束 s','质量 g','摩尔质量 g/mol','AB 起 min','AB 止 min','CD 起 min','CD 止 min','EF 起 min','EF 止 min','溶解参考 min','加热参考 min']
 let id=-1,s,tab=0,results,cache={}
 function remember(){if(id>=0&&tab===1)cache[id]={text:$('input').value,p:Object.fromEntries(Object.keys(s.params).map(k=>[k,$(k).value]))}}
-function home(){remember();id=-1;$('app').innerHTML='<nav><small>物理化学实验室　/　离线版</small><h2>选择实验</h2>预习 · 数据处理 · 报告模板</nav>'+labs.map((v,i)=>'<button class="item" onclick="openLab('+i+')"><small>'+codes[i]+'</small><h2>'+v.notes[0]+'　›</h2>'+v.notes[1]+'</button>').join('')+'<button class="item" onclick="gly()"><small>19D · 量子化学</small><h2>气相甘氨酸的理论研究　›</h2>构型、热力学与红外谱峰归属</button>';scrollTo(0,0)}
-function gly(){id=-2;tab=0;const frame=document.createElement('iframe');frame.title='19D';frame.style='width:100%;height:84vh;border:0';frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob('GLY_HTML'),c=>c.charCodeAt(0)));$('app').replaceChildren(frame);scrollTo(0,0)}
+function home(){remember();id=-1;$('app').innerHTML='<nav><small>物理化学实验室　/　离线版</small><h2>选择实验</h2>预习 · 数据处理 · 报告模板</nav>'+labs.map((v,i)=>'<button class="item" onclick="openLab('+i+')"><small>'+codes[i]+'</small><h2>'+v.notes[0]+'　›</h2>'+v.notes[1]+'</button>').join('')+'<button class="item" onclick="gly()"><small>19D · 量子化学</small><h2>气相甘氨酸的理论研究　›</h2>构型、热力学与红外谱峰归属</button><button class="item" onclick="gly(true)"><small>D-101 · 吸附动力学</small><h2>大孔树脂吸附动力学　›</h2>标准曲线、准二级动力学与颗粒内扩散</button>';scrollTo(0,0)}
+function gly(resin=false){id=-2;tab=0;const frame=document.createElement('iframe');frame.title=resin?'D-101':'19D';frame.style='width:100%;height:84vh;border:0';frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(resin?'RESIN_HTML':'GLY_HTML'),c=>c.charCodeAt(0)));$('app').replaceChildren(frame);scrollTo(0,0)}
 function saveGly(name,s){Mobile.save(name,s)}
 function backHome(){if(id===-1)return false;home();return true}
 function openLab(i){id=i;s=labs[i];tab=0;show(0)}

@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D-101 · 大孔树脂吸附动力学</title>
+<style>
+body{margin:auto;max-width:920px;padding:16px;background:#f3f6f4;color:#183637;font:16px/1.7 system-ui}section,details{background:white;padding:18px;border-radius:16px;margin:16px 0}button{border:none;background:#13675e;color:white;padding:11px 16px;border-radius:9px;margin:4px;cursor:pointer}h1{font-size:clamp(23px,4vw,34px)}h2,summary{font-weight:bold;font-size:19px;cursor:pointer}textarea,input{width:100%;box-sizing:border-box;background:#f6faf9;border:1px solid #abc4be;border-radius:7px;padding:8px;font:16px monospace}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px}img,canvas{width:100%}small{color:#12665a}pre{overflow:auto;font-size:15px}strong{color:#a34119}footer{text-align:center}
+</style>
+<button onclick="parent===window?location.assign('/'):parent.home()">‹ 实验目录</button>　<small>D-101　/　吸附动力学</small>
+<h1>大孔树脂吸附动力学</h1>
+<details open><summary>实验预习</summary>
+<p>改变初始浓度后，树脂达到相同吸附量需要多久？先用标准溶液建立吸光度与浓度的关系，再从两条 qₜ–t 曲线比较吸附速率和平台高度。</p>
+<ol><li>分别记录标准液和样品的空白。用校正吸光度拟合 A = a + bC，样品浓度 Cₜ = (Aₜ − a) / b，其中 Aₜ 已扣空白。</li>
+<li>按 qₜ = (C₀ − Cₜ)V / m 计算吸附量。浓度用 g/L、体积用 mL、质量用 g，得到 mg/g。此式假设体积不变且取样损失可忽略。</li>
+<li>直接拟合 qₜ = k₂qₑ²t / (1 + k₂qₑt)，再以 t/qₜ 对 t 作图。线性化改变了残差权重，两种 R² 不能直接比较。</li>
+<li>对 √t 拟合 qₜ = kᵢd√t + C。检查截距和分段趋势，仅凭 R² 不能确定吸附机理。</li></ol>
+<button onclick="save('D101.docx','DOC_B64')">下载 Word 报告模板</button></details>
+<section><h2>原始读数</h2>示例质量和体积取自原工程的计算假设，使用自己的数据时请核实。每行两列，可从表格粘贴，至少三行。
+<article id="params"></article><br>
+<article><label>标准液 · C (g/L) 和 A<textarea rows="11"></textarea></label><label>C1 · t (min) 和 A<textarea rows="11"></textarea></label><label>C2 · t (min) 和 A<textarea rows="11"></textarea></label></article>
+<button onclick="run()">计算并绘图</button><button onclick="loadSample()">恢复示例</button></section>
+<div id="out" aria-live="polite"></div>
+<details><summary>原始示例 · 四张 Origin 参考图</summary>仅对应随附示例，不随输入变化。<div id="refs"></div></details>
+<footer>有问题或疑问可联系 QQ 3496523362</footer>
+<script>
+const sample=SAMPLE_JSON, figures=FIGURES_JSON, out=document.querySelector('#out')
+const fields=['标准液空白','样品空白','V (mL)','C1 初浓度 (g/L)','C1 树脂 (g)','C2 初浓度 (g/L)','C2 树脂 (g)']
+document.querySelector('#params').innerHTML=fields.map(s=>'<label>'+s+'<input inputmode="decimal"></label>').join('')
+document.querySelector('#refs').innerHTML=figures.map((v,i)=>'<img loading="lazy" alt="Origin 图 '+(i+1)+'" src="data:image/png;base64,'+v+'">').join('')
+const inputs=[...document.querySelectorAll('input')], areas=[...document.querySelectorAll('textarea')]
+document.oninput=()=>out.textContent='数据已修改，请重新计算。'
+function loadSample(){
+ inputs.forEach((e,i)=>e.value=sample.params[i])
+ areas.forEach((e,i)=>e.value=[sample.standard,...sample.series][i].map(r=>r.join('  ')).join('\n'))
+ run()
+}
+function save(name,s){
+ if(parent!==window)return parent.saveGly(name,s)
+ let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+const sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>sum(a)/a.length,F=x=>Number(x.toPrecision(6))
+function check(ok,msg='无法拟合，请检查读数及变化趋势。'){if(!ok)throw Error(msg)}
+function fit(x,y,nl=false){
+ let u=avg(x),v=avg(y),ss=sum(y.map(t=>(t-v)**2)),a,b,fn
+ check(ss>0&&Math.min(...x)<Math.max(...x))
+ if(nl){
+  function cost(z){
+   b=Math.exp(z)
+   let w=x.map(t=>b*t/(1+b*t))
+   a=sum(w.map((k,i)=>k*y[i]))/sum(w.map(k=>k*k))
+   return sum(w.map((k,i)=>(a*k-y[i])**2))
+  }
+  let l=-20,h=20
+  for(let j=0;j<90;j++){let m=(2*l+h)/3,n=(l+2*h)/3;if(cost(m)<cost(n))h=n;else l=m}
+  check(Math.abs(l)<19.999);cost(l);fn=t=>a*b*t/(1+b*t)
+ }else{
+  b=sum(x.map((t,i)=>(t-u)*(y[i]-v)))/sum(x.map(t=>(t-u)**2));a=v-b*u;fn=t=>a+b*t
+ }
+ let r=1-sum(x.map((t,i)=>(fn(t)-y[i])**2))/ss
+ check([r,a,b].every(Number.isFinite))
+ return {a,b,r,fn,x,y}
+}
+function plot(title,lines){
+ const canvas=document.createElement('canvas');canvas.width=980;canvas.height=620
+ const ctx=canvas.getContext('2d'),X=Math.max(...lines.flatMap(l=>l.x))*1.05,Y=Math.max(...lines.flatMap(l=>l.y))*1.15
+ ctx.fillStyle='white';ctx.fillRect(0,0,980,620);ctx.fillStyle='black';ctx.font='bold 25px Arial';ctx.fillText(title,48,38)
+ ctx.font='22px Arial';ctx.lineWidth=2;ctx.strokeRect(110,145,825,405)
+ const px=x=>110+825*x/X,py=y=>550-405*y/Y
+ for(let i=0;i<=5;i++){ctx.fillText(+(X*i/5).toPrecision(3),px(X*i/5)-14,585);ctx.fillText(+(Y*i/5).toPrecision(3),12,py(Y*i/5)+6)}
+ lines.forEach(({a,b,r,fn,x,y},i)=>{
+  ctx.fillStyle=ctx.strokeStyle=['#191919','#b42e31'][i]
+  let eq=title.startsWith('02')?F(a*b)+'t / (1 + '+F(b)+'t)':F(b)+'x '+(a<0?'− ':'+ ')+F(Math.abs(a))
+  ctx.fillText((lines.length>1?'C'+(i+1)+'   ':'')+'y = '+eq+'     R² = '+r.toFixed(6),104,80+36*i)
+  ctx.save();ctx.beginPath();ctx.rect(110,145,825,405);ctx.clip();ctx.beginPath()
+  for(let j=0;j<=300;j++){let t=X*j/300;ctx.lineTo(px(t),py(fn(t)))}ctx.stroke()
+  x.forEach((t,j)=>{ctx.beginPath();if(i)ctx.arc(px(t),py(y[j]),6,0,7);else ctx.rect(px(t)-5,py(y[j])-5,10,10);ctx.fill()});ctx.restore()
+ })
+ let btn=document.createElement('button');btn.textContent='保存图 '+title.slice(0,2);btn.onclick=()=>save('D101-'+title.slice(0,2)+'.png',canvas.toDataURL().split(',')[1])
+ out.append(canvas,btn)
+}
+function run(){
+ try{
+ const num=s=>{let x=Number(s);check(s.trim()!==''&&x>=0&&x<=1e6,'请填写有效的非负数值。');return x}
+ let p=inputs.map(e=>num(e.value));check(Math.min(...p.slice(2))>0,'质量、体积及初浓度须为正。')
+ let [std,...groups]=areas.map(e=>{
+  let rows=e.value.trim().split(/\n+/).map(line=>line.trim().split(/[，,\s]+/).map(num))
+  check(rows.length>=3&&rows.length<=500&&rows.every(r=>r.length===2),'每组需 3–500 行，每行两列。');return rows
+ })
+ let xs=std.map(r=>r[0]),cal=fit(xs,std.map(r=>r[1]-p[0]));check(cal.b>0,'标准曲线斜率须为正。')
+ let csv=['group,time_min,A_raw,A_corrected,C_g_L,q_mg_g,t_over_q,sqrt_t,extrapolated'],plots=[[cal],[],[],[]]
+ out.innerHTML='<section><h2>拟合结果</h2>标准曲线斜率 '+F(cal.b)+'，截距 '+F(cal.a)+'，R² '+F(cal.r)+'<p>qₑ 单位 mg/g，k₂ 单位 g/(mg·min)。</p></section>'
+ groups.forEach((rows,i)=>{
+  let t=[],q=[],flags=[]
+  for(let [x,y] of rows){
+   let c=(y-p[1]-cal.a)/cal.b,v=(p[3+i*2]-c)*p[2]/p[4+i*2],flag=c<Math.min(...xs)||c>Math.max(...xs)
+   check(x>0&&v>0&&c>=0,'拟合要求 t 和吸附量为正，浓度非负。请检查空白及初浓度。')
+   t.push(x);q.push(v);if(flag)flags.push(x);csv.push(['C'+(i+1),x,y,y-p[1],c,v,x/v,Math.sqrt(x),+flag].join(','))
+  }
+  let n=fit(t,q,true),l=fit(t,t.map((x,j)=>x/q[j])),d=fit(t.map(Math.sqrt),q);check(l.a>0&&l.b>0)
+  plots[1].push(n);plots[2].push(l);plots[3].push(d)
+  out.firstChild.innerHTML+='<h3>C'+(i+1)+'</h3>非线性　qₑ '+F(n.a)+'　k₂ '+F(n.b/n.a)+'　R² '+F(n.r)+'<br>线性化　qₑ '+F(1/l.b)+'　k₂ '+F(l.b*l.b/l.a)+'　R² '+F(l.r)+'<br>颗粒内扩散　斜率 '+F(d.b)+'　截距 '+F(d.a)+'　R² '+F(d.r)+(flags.length?'<br><strong>外推点（min） '+flags.join('、')+'</strong>':'')
+ })
+ let btn=document.createElement('button');btn.textContent='导出处理表 CSV';btn.onclick=()=>save('D101.csv',btoa(csv.join('\r\n')));out.append(btn)
+ ;['01    A (corrected) vs C (g/L)','02    qt (mg/g) vs t (min)','03    t/qt (min g/mg) vs t (min)','04    qt (mg/g) vs sqrt(t) (min½)'].forEach((s,i)=>plot(s,plots[i]))
+ }catch(e){out.textContent=e.message}
+}
+loadSample()
+</script></html>

@@ -10,10 +10,12 @@ experiments=[
 
 modules={'vapor-pressure':VaporPressure}
 
-import labs,glycine
+import labs,glycine,adsorption
 experiments.append(glycine.meta)
 modules["glycine"]=glycine
 experiments.extend(labs.catalog)
+experiments.append(adsorption.meta)
+modules['adsorption']=adsorption
 modules.update({'acetic-acid':labs.Lab(labs.acid),'heat-of-solution':labs.Lab(labs.heat)})
 
 class Handler(BaseHTTPRequestHandler):
@@ -24,6 +26,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/':return self.send((root/'index.html').read_bytes(),'text/html;charset=utf-8')
         if path=='/api/v1/experiments':return self.send(experiments)
         if path.rstrip('/')=='/experiments/glycine':return self.send(glycine.page().encode(),'text/html;charset=utf-8')
+        if path.rstrip('/')=='/experiments/adsorption':return self.send(adsorption.page().encode(),'text/html;charset=utf-8')
         for item in experiments:
             if path.rstrip('/')=='/experiments/'+item['id']:
                 page='vapor-pressure.html' if item['id']=='vapor-pressure' else 'lab.html'

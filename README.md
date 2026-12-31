@@ -15,6 +15,7 @@ Windows 64 位用户直接从 [Releases](https://github.com/nai-gua-cpu/PhysChem
 | 04B 纯水饱和蒸气压测定 | /experiments/vapor-pressure | /api/v1/experiments/vapor-pressure/ |
 | 05 醋酸电离平衡常数测定 | /experiments/acetic-acid | /api/v1/experiments/acetic-acid/ |
 | 19D 气相甘氨酸的理论研究 | /experiments/glycine | /api/v1/experiments/glycine/ |
+| D-101 大孔树脂吸附动力学 | /experiments/adsorption | /api/v1/experiments/adsorption/ |
 | C3 硝酸钾溶解热测定 | /experiments/heat-of-solution | /api/v1/experiments/heat-of-solution/ |
 
 05 和 C3 支持按模板导入 CSV 或从 Excel 粘贴两列数字。05 使用连续二倍稀释的完整浓度。C3 使用手动指定的雷诺校正时刻，示例取报告显示的 12.77 和 32.12 min。请根据自己的曲线调整。两项实验的 Word 模板均为学习版。
@@ -54,3 +55,9 @@ core.py 提供独立计算函数。app.py 提供本地 HTTP 接口，report.py �
 ### 19D 气相甘氨酸的理论研究
 
 进入实验后可载入 HF/6-31G(d) 教学示例。按 NE、TS、ZW 的顺序输入 H 和 G（Hartree），以 NE 为零点比较相对值。示例候选 TS 的 G 低于所选 ZW，尚未通过 IRC 确认连接关系，不能据此报告反应能垒。红外数据每行填写波数和强度。24 个理论峰来自 NE 的振动计算，匹配结果还需结合振动动画和样品物态判断。
+
+### D-101 大孔树脂吸附动力学
+
+以源码运行或重新构建离线页即可使用。原始 CSV 和四张 Origin 参考图在 resin 目录。输入读数后由浏览器重绘，支持下载 PNG、处理表 CSV 和 Word 空白模板。参考图仅对应示例。
+
+在上表 API 前缀下 GET example 获取输入，POST analyze 提交同格式 JSON，GET template.docx 获取模板。params 依次为标准空白、样品空白、体积（mL）、C1 初浓度（g/L）、C1 质量（g）、C2 初浓度、C2 质量。standard 为浓度和原始吸光度的数对，series 为两组时间（min）和原始吸光度数对。示例的质量、体积为原计算假设。C1 的 60–100 min 五点属于外推，处理表用 extrapolated=1 标出。拟合保留所有点。非线性拟合按 q 残差平方和最小化，线性化按 t/q 残差拟合，参数应分别报告。

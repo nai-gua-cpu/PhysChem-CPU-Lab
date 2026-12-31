@@ -14,6 +14,6 @@ specs=[dict(keys=['temperature_C','gauge_kPa','air_kPa'],rows=[[r[k] for k in ['
 data=[]
 for i,spec in enumerate(specs):
  data.append(dict(**spec,notes=items[i],template=enc(vp.report() if not i else labs.document(spec))))
-import glycine
+import glycine,adsorption
 page=(src/'android/mobile.html').read_text('utf8')
-(dest/'index.html').write_text(page.replace('GLY_HTML',enc(glycine.page().encode())).replace('LABS_JSON',json.dumps(data)).replace('LOGO_DATA',enc((src/'logo.png').read_bytes())),'utf8')
+(dest/'index.html').write_text(page.replace('RESIN_HTML',enc(adsorption.page().encode())).replace('GLY_HTML',enc(glycine.page().encode())).replace('LABS_JSON',json.dumps(data)).replace('LOGO_DATA',enc((src/'logo.png').read_bytes())),'utf8')
