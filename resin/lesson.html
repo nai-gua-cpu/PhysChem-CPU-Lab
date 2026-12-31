@@ -58,16 +58,34 @@ function fit(x,y,nl=false){
  return {a,b,r,fn,x,y}
 }
 function plot(title,lines){
- const canvas=document.createElement('canvas');canvas.width=980;canvas.height=620
+ const canvas=document.createElement('canvas');canvas.width=1960;canvas.height=1440
  const ctx=canvas.getContext('2d'),X=Math.max(...lines.flatMap(l=>l.x))*1.05,Y=Math.max(...lines.flatMap(l=>l.y))*1.15
- ctx.fillStyle='white';ctx.fillRect(0,0,980,620);ctx.fillStyle='black';ctx.font='bold 25px Arial';ctx.fillText(title,48,38)
- ctx.font='22px Arial';ctx.lineWidth=2;ctx.strokeRect(110,145,825,405)
+ ctx.scale(2,2)
+ ctx.fillStyle='white';ctx.fillRect(0,0,980,720);ctx.fillStyle='black';ctx.font='bold 25px Arial';ctx.fillText(title,48,38)
+ const nonlinear=title.startsWith('02')
+ const columns=nonlinear?[48,145,505,637,811,945]:[48,145,574,765,945]
+ function tableRow(row,values,color){
+  ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#222';ctx.font='22px "Times New Roman"'
+  ctx.fillStyle=color;ctx.textAlign='center'
+  values.forEach((v,i)=>{
+   const x=columns[i],w=columns[i+1]-x,y=58+row*42
+   ctx.strokeRect(x,y,w,42);ctx.fillText(v,x+w/2,y+28,w-12)
+  });ctx.restore()
+ }
+ tableRow(0,nonlinear?['Series','Equation','qe (mg/g)','k₂ (g/mg/min)','R²']:['Series','Equation','Pearson r','R²'],'black')
+ ctx.translate(0,84)
+ ctx.font='22px Arial';ctx.lineWidth=3;ctx.strokeRect(110,145,825,405)
  const px=x=>110+825*x/X,py=y=>550-405*y/Y
  for(let i=0;i<=5;i++){ctx.fillText(+(X*i/5).toPrecision(3),px(X*i/5)-14,585);ctx.fillText(+(Y*i/5).toPrecision(3),12,py(Y*i/5)+6)}
  lines.forEach(({a,b,r,fn,x,y},i)=>{
   ctx.fillStyle=ctx.strokeStyle=['#191919','#b42e31'][i]
   let eq=title.startsWith('02')?F(a*b)+'t / (1 + '+F(b)+'t)':F(b)+'x '+(a<0?'− ':'+ ')+F(Math.abs(a))
-  ctx.fillText((lines.length>1?'C'+(i+1)+'   ':'')+'y = '+eq+'     R² = '+r.toFixed(6),104,80+36*i)
+  const series=lines.length>1?(i?'● C2':'■ C1'):'■ Std'
+  const mx=avg(x),my=avg(y)
+  const pearson=sum(x.map((v,j)=>(v-mx)*(y[j]-my)))/Math.sqrt(sum(x.map(v=>(v-mx)**2))*sum(y.map(v=>(v-my)**2)))
+  ctx.save();ctx.translate(0,-84)
+  tableRow(i+1,[series,'y = '+eq,...(nonlinear?[F(a),F(b/a)]:[pearson.toFixed(6)]),r.toFixed(6)],ctx.fillStyle)
+  ctx.restore()
   ctx.save();ctx.beginPath();ctx.rect(110,145,825,405);ctx.clip();ctx.beginPath()
   for(let j=0;j<=300;j++){let t=X*j/300;ctx.lineTo(px(t),py(fn(t)))}ctx.stroke()
   x.forEach((t,j)=>{ctx.beginPath();if(i)ctx.arc(px(t),py(y[j]),6,0,7);else ctx.rect(px(t)-5,py(y[j])-5,10,10);ctx.fill()});ctx.restore()
