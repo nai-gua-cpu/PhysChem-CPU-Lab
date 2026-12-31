@@ -1,6 +1,6 @@
 # PhysChem-CPU-Lab
 
-在 [下载页](https://github.com/nai-gua-cpu/PhysChem-CPU-Lab/releases/tag/v0.6.0) 选择系统对应的文件。Mac 下载 macOS.zip，Linux 下载 Linux.zip，解压后用浏览器打开 PhysChem-CPU-Lab.html。Ubuntu、Debian 可选 Linux-all.deb。安卓下载 APK。离线版支持四个实验、CSV、图表、Word 空白模板，关闭页面前记得导出。Origin 工程和带结果的 Word 草稿由 Windows 版生成。
+在 [下载页](https://github.com/nai-gua-cpu/PhysChem-CPU-Lab/releases/tag/v0.7.0) 选择系统对应的文件。Mac 下载 macOS.zip，Linux 下载 Linux.zip，解压后用浏览器打开 PhysChem-CPU-Lab.html。Ubuntu、Debian 可选 Linux-all.deb。安卓下载 APK。离线版支持 A–E 五个实验和 10 道单选题、CSV、图表、Word 空白模板，关闭页面前记得导出。Origin 工程和带结果的 Word 草稿由 Windows 版生成。
 
 构建离线版时，安装 requirements.txt 中的依赖，在仓库根目录依次运行 `python android/assets.py build/assets` 和 `python desktop_offline.py build/assets dist`。
 

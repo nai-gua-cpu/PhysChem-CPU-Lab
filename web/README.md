@@ -1,6 +1,6 @@
 # 邮箱验证网页版
 
-在仓库根目录运行 python android/assets.py build/assets 和 python desktop_offline.py build/assets dist，再把 dist/PhysChem-CPU-Lab-v0.6.0-Offline.html 复制为 web/site.html。交付的演示包已包含此文件。进入 web 目录运行 python server.py，然后打开 http://127.0.0.1:8899/ 。仅接受 student@example.test，模拟验证码显示在本机页面。测试账号在进程退出后清空。不要对外转发演示端口。运行 python test_portal.py 检查认证。
+在仓库根目录运行 python android/assets.py build/assets 和 python desktop_offline.py build/assets dist，再把 dist/PhysChem-CPU-Lab-v0.7.0-Offline.html 复制为 web/site.html。交付的演示包已包含此文件。进入 web 目录运行 python server.py，然后打开 http://127.0.0.1:8899/ 。仅接受 student@example.test，模拟验证码显示在本机页面。测试账号在进程退出后清空。不要对外转发演示端口。运行 python test_portal.py 检查认证。
 
 ## 正式配置
 
