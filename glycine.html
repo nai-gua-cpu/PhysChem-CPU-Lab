@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>气相甘氨酸的理论研究</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1000px;background:#f1f6f6;color:#16374a;font:16px/1.75 system-ui;padding:14px}header,article{padding:clamp(14px,3vw,30px);border-radius:15px;background:white}header{background:#12374a;color:white}h1{font-size:clamp(20px,4vw,32px);margin:6px 0}h3,a,summary{color:#08796e}button{font:inherit;cursor:pointer;background:#e2efec;color:#075b53;border:0;border-radius:8px;padding:9px 13px;margin:5px 2px}button.on{background:#08796e;color:white}nav{display:flex;margin:10px 0}nav button{flex:1;padding:10px 2px;font-size:14px}textarea,input{font:15px monospace;width:100%;padding:9px;border:1px solid #bbcfd2;border-radius:8px}small,footer{color:#536a75}footer{text-align:center;margin-top:24px}canvas{width:100%}.cols{display:grid;gap:18px;grid-template-columns:1fr 1fr}pre{font:14px/1.8 monospace;white-space:pre-wrap;background:#edf7f4;padding:12px}#error{color:#983613}@media(max-width:650px){.cols{display:block}}</style>
+<a href="/" id="back">← 实验目录</a><header><small style="color:#9fe4d8">19D　/　量子化学</small><h1>气相甘氨酸的理论研究</h1>从分子构型、振动频率和热力学数据判断计算结果。</header>
+<nav><button>实验预习</button><button>数据处理</button><button>报告与模板</button></nav>
+<article><h3>01　同一个分子，质子在哪里？</h3>甘氨酸的中性形式 NE 为 NH₂CH₂COOH，质子从羧基转移到氨基后得到两性离子 ZW，写作 ⁺H₃NCH₂COO⁻。两者净电荷都为零。实验要比较它们在气相下的构型与相对能量，并检查候选过渡态 TS。
+<h3>02　先检查结构，再比较能量</h3>在 GaussView 中给三个构型的原子采用一致编号，记录转移质子与 O、N 的距离，以及选定的键角和二面角。核对优化是否收敛，并确认最终结构仍属于目标构型。对比能量时使用相同方法、基组、温度和压力。
+<h3>03　用振动检查驻点</h3>甘氨酸有 10 个原子，非线性分子有 3N−6 = 24 个振动模式。极小点应无虚频，一阶鞍点应有一个虚频。示例 TS 的负频率是 −376.5322 cm⁻¹。播放振动动画，检查质子是否沿预期方向移动；要确认连接的两个极小点，还需检查反应路径。不能仅凭一个虚频认定反应机理。
+<h3>04　读红外谱</h3>横轴从高波数向低波数排列，竖线高度表示计算强度。先按构型列出实际存在的官能团，再查看振动位移。中性 NE 可以检查 O–H、N–H、C=O 和 CH₂ 等振动；两性离子要考虑 COO⁻ 和 NH₃⁺。实验样品的相态、氢键以及计算近似都可能改变峰位。请勿只凭最小波数差定性。
+<h3>05　热力学与讨论</h3>从 Gaussian 输出中分别读取含热校正的焓 H 和自由能 G。以 NE 为零点，用差值乘 627.5095 × 4.184 得到 kJ/mol。比较 G 时先确认温度与标准态；气相排序不能直接用于解释水溶液中的分布。
+<details><summary>为什么报告里的 1459 cm⁻¹ 不能直接写成理论值？</summary>它是模板中的 CH₂ 弯曲振动示例。理论谱中邻近的模式可能发生耦合，还要结合振动动画和样品条件核对。</details><button class="on" onclick="show(1)">开始处理数据 →</button></article>
+<article hidden><h3>构型与红外谱</h3><p>本机算例 · HF/6-31G(d)，298.15 K，1 atm。NE 使用与 24 峰表一致的构象。切换构象后请同步替换能量和峰表。</p>
+<button onclick="reset()">载入示例</button><button onclick="clearAll()">清空数据</button>
+<div class="cols"><div><h3>H、G / Hartree</h3>依次为 NE、TS、ZW，每行两个数值<textarea id="ener" rows="4"></textarea><pre id="thermo"></pre><small>显示相对于 NE 的差值。TS 行为候选结构的相对值。</small></div>
+<div><h3>理论峰表</h3>波数 cm⁻¹，强度 km/mol<textarea id="peaks" rows="7"></textarea>频率缩放系数（1 表示不缩放）<input type="number" id="scale" step="any" value="1"></div></div>
+<p>两列数据用逗号、空格或制表符分隔。可粘贴 Excel 数值列。</p>
+<label>实验峰位 cm⁻¹（选填，每行一个）<textarea id="obs" rows="2" placeholder="例如 1459"></textarea></label>
+<button class="on" onclick="calculate()">计算并绘图</button><p id="error" role="alert"></p>
+<div id="result" hidden><canvas id="chart" width="1600" height="850"></canvas><pre id="matches"></pre><button onclick="save('IR.png',$('chart').toDataURL().split(',')[1])">保存红外图</button><button onclick="csv()">导出 CSV</button><button id="origin" onclick="originZip()">下载 Origin 工程包</button><p id="status"></p></div></article>
+<article hidden><h3>19D 英文报告学习模板</h3>按报告要求设置结构图、TS 虚频、几何参数、热力学数据、红外峰归属和讨论栏。<p><button class="on" onclick="save('Glycine.docx','WORD_B64')">下载 Word 模板</button></p><p>插入三幅标好原子序号的构型图，并注明计算条件。实验谱与计算谱并排比较。归属表逐行写明官能团、实验波数、理论波数和振动模式，保留无法确认的峰。</p><button onclick="show(1)">返回数据处理</button></article>
+<footer>有问题或疑问，欢迎随时联系　QQ 3496523362</footer>
+<script>
+const $=id=>document.getElementById(id),sample=SAMPLE_JSON,embedded=window!==parent
+$('back').hidden=$('origin').hidden=embedded
+function show(i){document.querySelectorAll('article').forEach((v,j)=>v.hidden=j!==i);document.querySelectorAll('nav button').forEach((v,j)=>v.className=i===j?'on':'');scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach((v,i)=>v.onclick=()=>show(i))
+let data,relative,match
+function dirty(){$('result').hidden=true;$('thermo').textContent=$('status').textContent=$('error').textContent=''}
+document.oninput=dirty
+function clearAll(){dirty();for(const k of ['ener','peaks','obs'])$(k).value='';$('scale').value=1}
+function reset(){clearAll();$('ener').value=sample.energies.join('\n');$('peaks').value=sample.peaks.join('\n');calculate()}
+function parse(k,count){
+ return $(k).value.trim().split(/\r?\n/).map((l,i)=>{let a=l.trim().split(/\s*[,，]\s*|\s+/);if(a.length!==count||a.some(v=>!v||!isFinite(v)||Math.abs(v)>=1e7))throw Error('请核对第 '+(i+1)+' 行的数值和列数');return a.map(Number)})
+}
+function calculate(){
+ dirty()
+ try{
+ const energies=parse('ener',2),peaks=parse('peaks',2),scale=+$('scale').value
+ if(energies.length!==3||peaks.length>200||peaks.some(([x,y])=>x<=0||y<0)||!(scale>0&&scale<=2))throw Error('请填写三组能量、1–200 行正波数和非负强度，缩放系数应大于 0 且不超过 2。')
+ const observed=$('obs').value.trim()?parse('obs',1).flat():[]
+ if(observed.some(v=>v<=0)||observed.length>200)throw Error('实验峰位须为正数，最多 200 行。')
+ data={energies,peaks,scale}
+ relative=energies.map(r=>r.map((v,j)=>(v-energies[0][j])*627.5095*4.184))
+ $('thermo').textContent='相对能量 / kJ·mol⁻¹\n       ΔH        ΔG\n'+relative.map((r,i)=>['NE','TS','ZW'][i]+r.map(v=>v.toFixed(3).padStart(10)).join('')).join('\n')
+ const points=peaks.map(([x,y])=>[x*scale,y])
+ match=observed.map(v=>{let m=points.reduce((a,b)=>Math.abs(b[0]-v)<Math.abs(a[0]-v)?b:a);return [v,m[0],m[0]-v]})
+ $('matches').textContent=match.length?'实验 → 最近理论峰（理论−实验，cm⁻¹）\n'+match.map(([v,y,d])=>v+' → '+y.toFixed(2)+' ('+d.toFixed(2)+')').join('\n')+'\n仅列候选，需核对振动模式。':'输入实验峰位后可比较波数差。'
+ const g=$('chart').getContext('2d'),X=Math.ceil(Math.max(...points.map(v=>v[0]))*1.04/100)*100,Y=Math.max(1,...points.map(v=>v[1]))*1.15
+ g.fillStyle='white';g.fillRect(0,0,1600,850);g.strokeStyle='black';g.lineWidth=2;g.strokeRect(175,65,1350,640);g.font='32px serif';g.fillStyle='black';g.textAlign='center'
+ for(let i=0;i<=5;i++){g.fillText(Math.round(X*(1-i/5)),175+270*i,752);g.fillText(+(Y*i/5).toPrecision(4),110,715-i*128,100)}
+ g.fillText('Wavenumber (cm⁻¹)',850,817);g.save();g.translate(35,385);g.rotate(-Math.PI/2);g.fillText('IR intensity (km/mol)',0,0);g.restore()
+ g.fillStyle='#173951';for(let [x,y] of points)g.fillRect(175+1350*(1-x/X),705,4,-640*y/Y)
+ $('result').hidden=false
+ }catch(e){$('error').textContent=e.message}
+}
+function save(name,s){
+ if(embedded)return parent.Mobile?parent.Mobile.save(name,s):parent.saveGly(name,s)
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(s),v=>v.charCodeAt(0))]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function csv(){
+ const head='raw_cm1,scaled_cm1,intensity_km_mol\n'+data.peaks.map(([x,y])=>[x,x*data.scale,y].join(',')).join('\n')
+ save('Glycine.csv',btoa(head+'\n\nform,H_Hartree,G_Hartree,dH_kJ_mol,dG_kJ_mol\n'+relative.map((r,i)=>[['NE','TS','ZW'][i],...data.energies[i],...r].join(',')).join('\n')+'\n\nobserved,nearest,delta_cm1\n'+match.join('\n')))
+}
+async function originZip(){
+ $('origin').disabled=true;$('status').textContent='正在连接 Origin…'
+ try{const r=await fetch('/api/v1/experiments/glycine/origin',{method:'POST',headers:{'X-WaterLab':'1','Content-Type':'application/json'},body:JSON.stringify(data)})
+ if(!r.ok)throw Error((await r.json()).error)
+ const a=document.createElement('a');a.download='Glycine-Origin.zip';a.href=URL.createObjectURL(await r.blob());a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('status').textContent='已发起下载。'
+ }catch(e){$('status').textContent=e.message}finally{$('origin').disabled=false}
+}
+show(0);reset()
+</script></html>

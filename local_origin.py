@@ -36,13 +36,14 @@ def export(result):
             (folder/'job.json').write_text(json.dumps(result),encoding='utf8')
             proc=subprocess.run(args,cwd=temp,input=None if getattr(sys,'frozen',False) else json.dumps(result).encode(),
                 stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=240,creationflags=subprocess.CREATE_NO_WINDOW)
-            names=['Fit.png'] if 'lines' in result else ['PT.png','Fit.png']
+            names=['Fit.png'] if 'lines' in result or result.get('glycine') else ['PT.png','Fit.png']
             if proc.returncode or not all((folder/n).is_file() for n in names+['WaterLab.opju']):
                 print(proc.stderr[-1600:],file=sys.stderr)
                 raise ValueError('Origin 未完成绘图，请确认 Origin 能正常打开并已激活，再重试。')
             images=[(folder/n).read_bytes() for n in names]
             from labs import document
-            (folder/'Report.docx').write_bytes(document(result,images[0]) if 'lines' in result else report(result,images))
+            from glycine import report as gly_report
+            (folder/'Report.docx').write_bytes(gly_report(result,images[0]) if result.get('glycine') else document(result,images[0]) if 'lines' in result else report(result,images))
             with (folder/'Data.csv').open('w',encoding='utf-8-sig',newline='') as f:
                 writer=csv.DictWriter(f,fieldnames=list(result['rows'][0]))
                 writer.writeheader()

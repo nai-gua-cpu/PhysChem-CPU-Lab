@@ -57,7 +57,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
         def reply(status,msg,token=None):
             headers=[('Cache-Control','private, no-store'),('Referrer-Policy','no-referrer'),
                 ('X-Content-Type-Options','nosniff'),('X-Frame-Options','DENY'),
-                ('Content-Security-Policy',"default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")]
+                ('Content-Security-Policy',"default-src 'none'; frame-src 'self'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")]
             if token is not None:
                 headers.append(('Set-Cookie',f'{self.cookie}={token}; Path=/; Max-Age={28800 if token else 0}; HttpOnly; SameSite=Strict'+('' if self.demo else '; Secure')))
             if isinstance(msg,bytes):mime='text/html'

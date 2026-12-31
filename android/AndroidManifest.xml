@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cpu.physchem.lab" android:versionCode="51" android:versionName="0.5.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cpu.physchem.lab" android:versionCode="60" android:versionName="0.6.0">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
 <application android:label="PhysChem CPU Lab" android:icon="@drawable/logo" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">

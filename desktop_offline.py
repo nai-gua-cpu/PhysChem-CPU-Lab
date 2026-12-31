@@ -5,7 +5,7 @@ import sys,tarfile,zipfile,io
 from pathlib import Path
 source,out=map(Path,sys.argv[1:])
 out.mkdir(exist_ok=True,parents=True)
-base='PhysChem-CPU-Lab-v0.5.1'
+base='PhysChem-CPU-Lab-v0.6.0'
 html=(source/'index.html').read_text('utf8').replace('<html lang="zh">','<html lang="zh"><title>PhysChem CPU Lab · 离线实验室</title>')
 bridge="""<script>
 const Mobile={
@@ -44,7 +44,7 @@ for system in ('macOS','Linux'):
         z.writestr('PhysChem-CPU-Lab.html',html)
         z.writestr('使用说明.txt',note.encode())
 control=b"""Package: physchem-cpu-lab
-Version: 0.5.1
+Version: 0.6.0
 Section: education
 Priority: optional
 Architecture: all
@@ -77,3 +77,4 @@ with (out/(base+'-Linux-all.deb')).open('wb') as f:
         f.write(f'{name:<16}{0:<12}{0:<6}{0:<6}{"100644":<8}{len(data):<10}`\n'.encode())
         f.write(data)
         if len(data)%2:f.write(b'\n')
+

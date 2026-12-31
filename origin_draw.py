@@ -10,6 +10,25 @@ def draw(result):
             book=op.new_book('w',lname='Water Lab')
             data=book[0]
             data.name='Measurements'
+            if result.get('glycine'):
+                for i,key in enumerate(rows[0]):
+                    data.from_list(i,[r[key] for r in rows],lname=key,axis='Y' if i==2 else 'X')
+                gp=op.new_graph(lname='Glycine IR',template='line')
+                layer=gp[0]
+                sticks=book.add_sheet('IR sticks')
+                pts=[(r['scaled_cm1'],y) for r in sorted(rows,key=lambda r:r['scaled_cm1']) for y in [0,r['intensity_km_mol'],0]]
+                sticks.from_list(0,[v[0] for v in pts],lname='Wavenumber',axis='X')
+                sticks.from_list(1,[v[1] for v in pts],lname='IR intensity',axis='Y')
+                curve=layer.add_plot(sticks,1,0,type='l')
+                curve.color='#20394e'
+                layer.axis('x').title='Wavenumber (1/cm)'
+                layer.axis('y').title='IR intensity (km/mol)'
+                layer.rescale()
+                layer.set_xlim(max(v[0] for v in pts)*1.04,0)
+                layer.lt_exec('label -r legend;')
+                gp.save_fig(str(Path.cwd()/'Fit.png'),width=2400)
+                op.save(str(Path.cwd()/'WaterLab.opju'))
+                return 'OK'
             if 'lines' in result:
                 xl,yl=result['labels']
                 data.from_list(0,result['X'],lname=xl,axis='X')
