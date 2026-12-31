@@ -5,3 +5,7 @@ dist/
 build/
 *.exe
 *.opju
+*.sqlite*
+.env*
+*.p12
+web/site.html

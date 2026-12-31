@@ -24,7 +24,7 @@
 <div class="bar"><a class="btn go" href="/api/v1/template.docx">下载空白 Word</a><a class="btn" href="/api/v1/template.csv">数据录入模板</a><a class="btn" href="/api/v1/example.csv">示例数据</a></div>
 <h3>如何填写</h3>先写实验目的和原理，再记录仪器与操作。数据处理页可导出带表格和两张图的 Word 草稿。按个人记录补充沸点、校正情况和讨论。若课程要求仪器校正，先自行校正读数并修改报告中的校正说明。
 <h3>讨论提示</h3>温度显示的波动和响应滞后有什么区别？反复取平均能否消除系统偏差？结合自己的记录解释可能偏离拟合线的点，保留原始观测。
-</article></section></main><div id="paper"></div><script>const $=id=>document.getElementById(id),api='/api/v1/experiments/vapor-pressure/',keys=['temperature_C','gauge_kPa','air_kPa']
+</article></section></main><footer style="text-align:center;color:#466470;font:14px/1.8 system-ui;padding:22px 10px 32px">有问题或疑问，欢迎随时联系　<strong style="white-space:nowrap;user-select:all">QQ 3496523362</strong></footer><style>@media print{footer{display:none}}</style><div id="paper"></div><script>const $=id=>document.getElementById(id),api='/api/v1/experiments/vapor-pressure/',keys=['temperature_C','gauge_kPa','air_kPa']
 let revision=0,body,plots=[],result
 fetch('/desktop').then(r=>r.json()).then(d=>$('quit').hidden=!d.exe)
 $('quit').onclick=async()=>{

@@ -26,3 +26,4 @@ console.log(await response.json())</pre>
 <p>POST analyze 返回 rows（新增 T_K、P_kPa、invT、lnP），slope_K、intercept、r2、enthalpy_kJ_mol、se_kJ_mol、quadratic（P 对 T 的二次拟合系数，常数项在前）、warning。线性回归含截距、等权，保留全部点。标准误只反映回归精度。</p>
 <p>POST import 的请求体直接放 UTF-8 CSV 或 XLSX 二进制文件，使用上方三个字段作首行表头。Excel 使用活动表前 20 列，解压上限 5 MB。返回同 analyze。</p>
 <p>POST fit、pt、csv、report 使用与 analyze 相同的 JSON 请求体，依次返回线性图 PNG、蒸气压图 PNG、处理后 CSV 和 Word 草稿。</p>
+<footer style="text-align:center;color:#466470;font:14px/1.8 system-ui;padding:22px 10px 32px">有问题或疑问，欢迎随时联系　<strong style="white-space:nowrap;user-select:all">QQ 3496523362</strong></footer><style>@media print{footer{display:none}}</style>
