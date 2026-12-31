@@ -12,11 +12,11 @@ Windows 64 位用户直接从 [Releases](https://github.com/nai-gua-cpu/PhysChem
 
 | 实验 | 网页 | API 前缀 |
 | --- | --- | --- |
-| 04B 纯水饱和蒸气压测定 | /experiments/vapor-pressure | /api/v1/experiments/vapor-pressure/ |
-| 05 醋酸电离平衡常数测定 | /experiments/acetic-acid | /api/v1/experiments/acetic-acid/ |
-| 19D 气相甘氨酸的理论研究 | /experiments/glycine | /api/v1/experiments/glycine/ |
-| D-101 大孔树脂吸附动力学 | /experiments/adsorption | /api/v1/experiments/adsorption/ |
-| C3 硝酸钾溶解热测定 | /experiments/heat-of-solution | /api/v1/experiments/heat-of-solution/ |
+| A 醋酸电离常数测定 | /experiments/acetic-acid | /api/v1/experiments/acetic-acid/ |
+| B 纯水饱和蒸气压测定 | /experiments/vapor-pressure | /api/v1/experiments/vapor-pressure/ |
+| C 硝酸钾溶解热测定 | /experiments/heat-of-solution | /api/v1/experiments/heat-of-solution/ |
+| D 气相甘氨酸的理论研究 | /experiments/glycine | /api/v1/experiments/glycine/ |
+| E 大孔树脂吸附动力学 | /experiments/adsorption | /api/v1/experiments/adsorption/ |
 
 05 和 C3 支持按模板导入 CSV 或从 Excel 粘贴两列数字。05 使用连续二倍稀释的完整浓度。C3 使用手动指定的雷诺校正时刻，示例取报告显示的 12.77 和 32.12 min。请根据自己的曲线调整。两项实验的 Word 模板均为学习版。
 

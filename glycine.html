@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>气相甘氨酸的理论研究</title>
-<style>*{box-sizing:border-box}body{margin:auto;max-width:1000px;background:#f1f6f6;color:#16374a;font:16px/1.75 system-ui;padding:14px}header,article{padding:clamp(14px,3vw,30px);border-radius:15px;background:white}header{background:#12374a;color:white}h1{font-size:clamp(20px,4vw,32px);margin:6px 0}h3,a,summary{color:#08796e}button{font:inherit;cursor:pointer;background:#e2efec;color:#075b53;border:0;border-radius:8px;padding:9px 13px;margin:5px 2px}button.on{background:#08796e;color:white}nav{display:flex;margin:10px 0}nav button{flex:1;padding:10px 2px;font-size:14px}textarea,input{font:15px monospace;width:100%;padding:9px;border:1px solid #bbcfd2;border-radius:8px}small,footer{color:#536a75}footer{text-align:center;margin-top:24px}canvas{width:100%}.cols{display:grid;gap:18px;grid-template-columns:1fr 1fr}pre{font:14px/1.8 monospace;white-space:pre-wrap;background:#edf7f4;padding:12px}#error{color:#983613}@media(max-width:650px){.cols{display:block}}</style>
-<a href="/" id="back">← 实验目录</a><header><small style="color:#9fe4d8">19D　/　量子化学</small><h1>气相甘氨酸的理论研究</h1>从分子构型、振动频率和热力学数据判断计算结果。</header>
+<style>LAB_LAYOUT_CSS</style>
+<a href="/" id="back">← 实验目录</a><header><small style="color:#9fe4d8">D · 量子化学</small><h1>气相甘氨酸的理论研究</h1></header>
 <nav><button>实验预习</button><button>数据处理</button><button>报告与模板</button></nav>
 <article><h3>01　同一个分子，质子在哪里？</h3>甘氨酸的中性形式 NE 为 NH₂CH₂COOH，质子从羧基转移到氨基后得到两性离子 ZW，写作 ⁺H₃NCH₂COO⁻。两者净电荷都为零。实验要比较它们在气相下的构型与相对能量，并检查候选过渡态 TS。
 <h3>02　先检查结构，再比较能量</h3>在 GaussView 中给三个构型的原子采用一致编号，记录转移质子与 O、N 的距离，以及选定的键角和二面角。核对优化是否收敛，并确认最终结构仍属于目标构型。对比能量时使用相同方法、基组、温度和压力。
@@ -15,13 +15,13 @@
 <p>两列数据用逗号、空格或制表符分隔。可粘贴 Excel 数值列。</p>
 <label>实验峰位 cm⁻¹（选填，每行一个）<textarea id="obs" rows="2" placeholder="例如 1459"></textarea></label>
 <button class="on" onclick="calculate()">计算并绘图</button><p id="error" role="alert"></p>
-<div id="result" hidden><canvas id="chart" width="1600" height="850"></canvas><pre id="matches"></pre><button onclick="save('IR.png',$('chart').toDataURL().split(',')[1])">保存红外图</button><button onclick="csv()">导出 CSV</button><button id="origin" onclick="originZip()">下载 Origin 工程包</button><p id="status"></p></div></article>
+<div id="result" hidden><canvas id="chart" width="2144" height="1494"></canvas><pre id="matches"></pre><button onclick="save('IR.png',$('chart').toDataURL().split(',')[1])">保存红外图</button><button onclick="csv()">导出 CSV</button><button id="origin" onclick="originZip()">下载 Origin 工程包</button><p id="status"></p></div></article>
 <article hidden><h3>19D 英文报告学习模板</h3>按报告要求设置结构图、TS 虚频、几何参数、热力学数据、红外峰归属和讨论栏。<p><button class="on" onclick="save('Glycine.docx','WORD_B64')">下载 Word 模板</button></p><p>插入三幅标好原子序号的构型图，并注明计算条件。实验谱与计算谱并排比较。归属表逐行写明官能团、实验波数、理论波数和振动模式，保留无法确认的峰。</p><button onclick="show(1)">返回数据处理</button></article>
 <footer>有问题或疑问，欢迎随时联系　QQ 3496523362</footer>
 <script>
 const $=id=>document.getElementById(id),sample=SAMPLE_JSON,embedded=window!==parent
 $('back').hidden=$('origin').hidden=embedded
-function show(i){document.querySelectorAll('article').forEach((v,j)=>v.hidden=j!==i);document.querySelectorAll('nav button').forEach((v,j)=>v.className=i===j?'on':'');scrollTo(0,0)}
+function show(i){document.querySelectorAll('article').forEach((v,j)=>v.hidden=j!==i);document.querySelectorAll('nav button').forEach((v,j)=>v.className=i===j?'on':'');scrollTo(0,0);if(embedded)parent.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach((v,i)=>v.onclick=()=>show(i))
 let data,relative,match
 function dirty(){$('result').hidden=true;$('thermo').textContent=$('status').textContent=$('error').textContent=''}
@@ -45,10 +45,10 @@ function calculate(){
  match=observed.map(v=>{let m=points.reduce((a,b)=>Math.abs(b[0]-v)<Math.abs(a[0]-v)?b:a);return [v,m[0],m[0]-v]})
  $('matches').textContent=match.length?'实验 → 最近理论峰（理论−实验，cm⁻¹）\n'+match.map(([v,y,d])=>v+' → '+y.toFixed(2)+' ('+d.toFixed(2)+')').join('\n')+'\n仅列候选，需核对振动模式。':'输入实验峰位后可比较波数差。'
  const g=$('chart').getContext('2d'),X=Math.ceil(Math.max(...points.map(v=>v[0]))*1.04/100)*100,Y=Math.max(1,...points.map(v=>v[1]))*1.15
- g.fillStyle='white';g.fillRect(0,0,1600,850);g.strokeStyle='black';g.lineWidth=2;g.strokeRect(175,65,1350,640);g.font='32px serif';g.fillStyle='black';g.textAlign='center'
- for(let i=0;i<=5;i++){g.fillText(Math.round(X*(1-i/5)),175+270*i,752);g.fillText(+(Y*i/5).toPrecision(4),110,715-i*128,100)}
- g.fillText('Wavenumber (cm⁻¹)',850,817);g.save();g.translate(35,385);g.rotate(-Math.PI/2);g.fillText('IR intensity (km/mol)',0,0);g.restore()
- g.fillStyle='#173951';for(let [x,y] of points)g.fillRect(175+1350*(1-x/X),705,4,-640*y/Y)
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='white';g.fillRect(0,0,1072,747);g.strokeStyle='black';g.lineWidth=1.4;g.strokeRect(140,40,876,614);g.font='24px "Times New Roman",serif' ;g.fillStyle='black';g.textAlign='center'
+ for(let i=0;i<=5;i++){g.fillText(Math.round(X*(1-i/5)),140+175.2*i,688);g.fillText(+(Y*i/5).toPrecision(4),85,662-i*122.8,80)}
+ g.fillText('Wavenumber (cm⁻¹)',578,738);g.save();g.translate(28,347);g.rotate(-Math.PI/2);g.fillText('IR intensity (km/mol)',0,0);g.restore()
+ g.fillStyle='#1d384f';for(let [x,y] of points)g.fillRect(140+876*(1-x/X),654,3,-614*y/Y)
  $('result').hidden=false
  }catch(e){$('error').textContent=e.message}
 }

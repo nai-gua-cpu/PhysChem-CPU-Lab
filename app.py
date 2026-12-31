@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from vapor_pressure import VaporPressure,root
 
 experiments=[
-    dict(id='vapor-pressure',code='04B',category='热力学',title='纯水饱和蒸气压测定',
+    dict(id='vapor-pressure',code='B',category='热力学',title='纯水饱和蒸气压测定',
          description='从不同压力下的沸点出发，用 Clausius–Clapeyron 方程求平均摩尔汽化焓。')
 ]
 
@@ -15,6 +15,7 @@ experiments.append(glycine.meta)
 modules["glycine"]=glycine
 experiments.extend(labs.catalog)
 experiments.append(adsorption.meta)
+experiments.sort(key=lambda item:item["code"])
 modules['adsorption']=adsorption
 modules.update({'acetic-acid':labs.Lab(labs.acid),'heat-of-solution':labs.Lab(labs.heat)})
 

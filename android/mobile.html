@@ -3,11 +3,18 @@
 *{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#163547;font:16px/1.7 sans-serif}main,header{max-width:780px;margin:auto;padding:14px}header{display:flex;align-items:center;gap:10px;background:white}header img{width:48px}button{font:inherit;border:none;border-radius:9px;padding:9px 12px;background:#e0efec;color:#076256;margin:4px 0}header button{margin-left:auto}nav{background:#113b4d;color:white;padding:20px;border-radius:15px}article,.item{display:block;width:100%;text-align:left;padding:17px;margin:12px 0;background:white;color:#163547;border-radius:15px}h2{margin:5px 0;font-size:21px}h3,summary{color:#08786d}small{color:#537181}nav small{color:#8ed8c7}.tabs{display:flex;gap:5px;margin-top:10px}.tabs button{font-size:14px;flex:1;padding:10px 1px}.active{background:#08786d;color:white}textarea,input{display:block;border:1px solid #b8ccce;border-radius:6px;font-size:16px;padding:8px;width:100%}textarea{height:180px;white-space:pre;overflow:auto}#params{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}canvas{width:100%}#error{color:#b84018}b{overflow-wrap:anywhere}details{margin-bottom:12px}
 </style><header><img src="data:image/png;base64,LOGO_DATA"><b>PhysChem-CPU-Lab</b><button onclick="home()">目录</button></header><main id="app"></main><footer style="text-align:center;color:#466470;font:14px/1.8 system-ui;padding:22px 10px 32px">有问题或疑问，欢迎随时联系　<strong style="white-space:nowrap;user-select:all">QQ 3496523362</strong></footer><style>@media print{footer{display:none}}</style>
 <script>
-const labs=LABS_JSON,$=id=>document.getElementById(id),codes=['04B · 热力学','05 · 电化学','C3 · 热化学'],labels=['功率 W','加热开始 s','加热结束 s','质量 g','摩尔质量 g/mol','AB 起 min','AB 止 min','CD 起 min','CD 止 min','EF 起 min','EF 止 min','溶解参考 min','加热参考 min']
+const labs=LABS_JSON,$=id=>document.getElementById(id),codes=['B · 热力学','A · 电化学','C · 热化学'],labels=['功率 W','加热开始 s','加热结束 s','质量 g','摩尔质量 g/mol','AB 起 min','AB 止 min','CD 起 min','CD 止 min','EF 起 min','EF 止 min','溶解参考 min','加热参考 min']
 let id=-1,s,tab=0,results,cache={}
 function remember(){if(id>=0&&tab===1)cache[id]={text:$('input').value,p:Object.fromEntries(Object.keys(s.params).map(k=>[k,$(k).value]))}}
-function home(){remember();id=-1;$('app').innerHTML='<nav><small>物理化学实验室　/　离线版</small><h2>选择实验</h2>预习 · 数据处理 · 报告模板</nav>'+labs.map((v,i)=>'<button class="item" onclick="openLab('+i+')"><small>'+codes[i]+'</small><h2>'+v.notes[0]+'　›</h2>'+v.notes[1]+'</button>').join('')+'<button class="item" onclick="gly()"><small>19D · 量子化学</small><h2>气相甘氨酸的理论研究　›</h2>构型、热力学与红外谱峰归属</button><button class="item" onclick="gly(true)"><small>D-101 · 吸附动力学</small><h2>大孔树脂吸附动力学　›</h2>标准曲线、准二级动力学与颗粒内扩散</button>';scrollTo(0,0)}
-function gly(resin=false){id=-2;tab=0;const frame=document.createElement('iframe');frame.title=resin?'D-101':'19D';frame.style='width:100%;height:84vh;border:0';frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(resin?'RESIN_HTML':'GLY_HTML'),c=>c.charCodeAt(0)));$('app').replaceChildren(frame);scrollTo(0,0)}
+function home(){remember();id=-1;$('app').innerHTML='<nav><small>物理化学实验室　/　离线版</small><h2>选择实验</h2>预习 · 数据处理 · 报告模板</nav>'+[1,0,2].map(i=>'<button class="item" onclick="openLab('+i+')"><small>'+codes[i]+'</small><h2>'+labs[i].notes[0]+'　›</h2>'+labs[i].notes[1]+'</button>').join('')+'<button class="item" onclick="gly()"><small>D · 量子化学</small><h2>气相甘氨酸的理论研究　›</h2>构型、热力学与红外谱峰归属</button><button class="item" onclick="gly(true)"><small>E · 吸附动力学</small><h2>大孔树脂吸附动力学　›</h2>标准曲线、准二级动力学与颗粒内扩散</button>';scrollTo(0,0)}
+function gly(resin=false){id=-2;tab=0;const frame=document.createElement('iframe');frame.title=resin?'D-101':'19D';frame.style='display:block;width:100%;height:1px;border:0'
+frame.onload=()=>{
+ const doc=frame.contentDocument
+ const style=doc.createElement('style');style.textContent='body{padding:0;margin:0;display:flow-root}footer{display:none}'
+ doc.head.append(style)
+ const resize=()=>frame.style.height=Math.ceil(doc.body.getBoundingClientRect().height)+'px'
+ new ResizeObserver(resize).observe(doc.body);resize()
+};frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(resin?'RESIN_HTML':'GLY_HTML'),c=>c.charCodeAt(0)));$('app').replaceChildren(frame);scrollTo(0,0)}
 function saveGly(name,s){Mobile.save(name,s)}
 function backHome(){if(id===-1)return false;home();return true}
 function openLab(i){id=i;s=labs[i];tab=0;show(0)}
@@ -75,29 +82,15 @@ function calc(){
  plot(results,'Fit');if(results.extra)plot(results.extra,'PT')
  }catch(e){$('error').textContent=e.message}
 }
+LAB_PLOT_JS
 function plot(d,name){
- let c=document.createElement('canvas');c.width=1500;c.height=1100;let g=c.getContext('2d'),heat=id===2
- g.fillStyle='white';g.fillRect(0,0,1500,1100)
- let a=Math.min(...d.x),z=Math.max(...d.x),u=Math.min(...d.y),v=Math.max(...d.y),dx=z-a,dy=v-u
- a-=dx*.08;z+=dx*.08;u-=dy*.1;v+=dy*(heat?.45:.22)
- let X=t=>190+(t-a)*1220/(z-a),Y=p=>930-(p-u)*855/(v-u)
- g.strokeStyle='black';g.lineWidth=2;g.strokeRect(190,75,1220,855)
- function text(s,x,y,align='left',w=1100){g.fillStyle='black';g.textAlign=align;g.font='30px serif';g.fillText(s,x,y,w)}
- for(let i=0;i<=5;i++){text(String(+(a+(z-a)*i/5).toPrecision(5)),190+244*i,975,'center',205);text(String(+(u+(v-u)*i/5).toPrecision(5)),172,940-171*i,'right',116)}
- text(d.axes[0],800,1050,'center');g.save();g.translate(42,510);g.rotate(-Math.PI/2);text(d.axes[1],0,0,'center');g.restore()
- g.fillStyle=heat?'#333':'#20394e';d.x.forEach((x,i)=>{let r=heat?2:9;g.fillRect(X(x)-r,Y(d.y[i])-r,2*r,2*r)})
- d.lines.forEach(([n,l,h,k,b,r,q=0,r2],j)=>{
- g.strokeStyle=heat?'#222':'#d43d12';g.lineWidth=3;g.setLineDash(heat?[10,7]:[]);g.beginPath()
- for(let i=0;i<=120;i++){let x=l+(h-l)*i/120;g.lineTo(X(x),Y(b+k*x+q*x*x))}g.stroke()
- if(heat&&j<2){let next=d.lines[j+1];g.beginPath();g.moveTo(X(h),Y(b+k*h));g.lineTo(X(h),Y(next[3]*h+next[4]));g.stroke()}
- let eq=(q?fmt(q)+'x² '+(k>=0?'+ ':''):'')+fmt(k)+'x '+(b>=0?'+ ':'')+fmt(b)
- if(heat)text(n+'   T = '+eq.replace('x','t')+'    r = '+(r===null?'—':fmt(r))+'    R² = '+(r===null?'—':fmt(r*r)),225,127+46*j)
- else{
- let start=k<0&&name==='Fit'?770:220;g.setLineDash([]);g.strokeStyle='black';g.lineWidth=1
- let rows=[['Parameter','Value'],['Model','y = '+eq],['n',d.x.length],...(r===null?[]:[['Pearson r',fmt(r)]]),['R²',fmt(r2??r*r)]]
- rows.forEach(([key,val],i)=>{let y=100+i*45;g.strokeRect(start,y,160,45);g.strokeRect(start+160,y,445,45);text(key,start+6,y+33,'left',147);text(val,start+170,y+33,'left',425)})
- }
+ const heat=id===2
+ const lines=d.lines.map(([n,l,h,k,b,r,q=0,r2])=>{
+  const inside=(_,i)=>!heat||d.x[i]>=l&&d.x[i]<=h
+  const eqText=q?fmt(q)+'x² '+(k>=0?'+ ':'')+fmt(k)+'x '+(b>=0?'+ ':'')+fmt(b):null
+  return {a:b,b:k,r:r2??r*r,fn:t=>b+k*t+q*t*t,x:d.x.filter(inside),y:d.y.filter(inside),low:l,high:h,segment:heat?n:null,eqText}
  })
+ const c=drawLabPlot(lines,d.axes,false,heat?d:null)
  $('out').append(c);let btn=document.createElement('button');btn.textContent='保存 '+name+' 图片';btn.onclick=()=>Mobile.save('Lab-'+id+'-'+name+'.png',c.toDataURL().split(',')[1]);$('out').append(btn)
 }
 home()

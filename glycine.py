@@ -5,7 +5,7 @@ from docx import Document
 from docx.shared import Cm
 from gly_data import sample
 
-meta=dict(id='glycine',title='气相甘氨酸的理论研究',code='19D',category='量子化学',description='比较 NE、TS 和 ZW 的热力学数据，绘制理论红外谱，逐峰核对振动模式。')
+meta=dict(id='glycine',title='气相甘氨酸的理论研究',code='D',category='量子化学',description='比较 NE、TS 和 ZW 的热力学数据，绘制理论红外谱，逐峰核对振动模式。')
 factor=627.5095*4.184
 
 def analyze(d):
@@ -54,7 +54,7 @@ def report(d=None,image=None):
 
 def page():
     html=Path(__file__).with_name('glycine.html').read_text('utf8')
-    return html.replace('SAMPLE_JSON',json.dumps(sample)).replace('WORD_B64',base64.b64encode(report()).decode())
+    return html.replace('LAB_LAYOUT_CSS',(Path(__file__).parent/'resin/layout.css').read_text('utf8')).replace('SAMPLE_JSON',json.dumps(sample)).replace('WORD_B64',base64.b64encode(report()).decode())
 
 def experiment_get(h):
     op=h.path.split('/')[-1]

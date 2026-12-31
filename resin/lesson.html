@@ -1,25 +1,31 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D-101 · 大孔树脂吸附动力学</title>
-<style>
-body{margin:auto;max-width:920px;padding:16px;background:#f3f6f4;color:#183637;font:16px/1.7 system-ui}section,details{background:white;padding:18px;border-radius:16px;margin:16px 0}button{border:none;background:#13675e;color:white;padding:11px 16px;border-radius:9px;margin:4px;cursor:pointer}h1{font-size:clamp(23px,4vw,34px)}h2,summary{font-weight:bold;font-size:19px;cursor:pointer}textarea,input{width:100%;box-sizing:border-box;background:#f6faf9;border:1px solid #abc4be;border-radius:7px;padding:8px;font:16px monospace}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px}img,canvas{width:100%}small{color:#12665a}pre{overflow:auto;font-size:15px}strong{color:#a34119}footer{text-align:center}
-</style>
-<button onclick="parent===window?location.assign('/'):parent.home()">‹ 实验目录</button>　<small>D-101　/　吸附动力学</small>
-<h1>大孔树脂吸附动力学</h1>
-<details open><summary>实验预习</summary>
-<p>改变初始浓度后，树脂达到相同吸附量需要多久？先用标准溶液建立吸光度与浓度的关系，再从两条 qₜ–t 曲线比较吸附速率和平台高度。</p>
-<ol><li>分别记录标准液和样品的空白。用校正吸光度拟合 A = a + bC，样品浓度 Cₜ = (Aₜ − a) / b，其中 Aₜ 已扣空白。</li>
+<style>LAB_LAYOUT_CSS
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}img{width:100%}strong{color:#a34119}#params{grid-template-columns:1fr 1fr;font-size:14px}textarea{white-space:pre;overflow:auto}</style>
+<a href="/" id="back">← 实验目录</a><header><small>E · 吸附动力学</small><h1>大孔树脂吸附动力学</h1></header>
+<nav><button>实验预习</button><button>数据处理</button><button>报告与模板</button></nav>
+<article><h2>从吸光度到吸附量</h2><h3>01　实验目的</h3><p>改变初始浓度后，树脂达到相同吸附量需要多久？先用标准溶液建立吸光度与浓度的关系，再从两条 qₜ–t 曲线比较吸附速率和平台高度。</p>
+<h3>02　原理与操作</h3><ol><li>分别记录标准液和样品的空白。用校正吸光度拟合 A = a + bC，样品浓度 Cₜ = (Aₜ − a) / b，其中 Aₜ 已扣空白。</li>
 <li>按 qₜ = (C₀ − Cₜ)V / m 计算吸附量。浓度用 g/L、体积用 mL、质量用 g，得到 mg/g。此式假设体积不变且取样损失可忽略。</li>
 <li>直接拟合 qₜ = k₂qₑ²t / (1 + k₂qₑt)，再以 t/qₜ 对 t 作图。线性化改变了残差权重，两种 R² 不能直接比较。</li>
 <li>对 √t 拟合 qₜ = kᵢd√t + C。检查截距和分段趋势，仅凭 R² 不能确定吸附机理。</li></ol>
-<button onclick="save('D101.docx','DOC_B64')">下载 Word 报告模板</button></details>
-<section><h2>原始读数</h2>示例质量和体积取自原工程的计算假设，使用自己的数据时请核实。每行两列，可从表格粘贴，至少三行。
-<article id="params"></article><br>
-<article><label>标准液 · C (g/L) 和 A<textarea rows="11"></textarea></label><label>C1 · t (min) 和 A<textarea rows="11"></textarea></label><label>C2 · t (min) 和 A<textarea rows="11"></textarea></label></article>
-<button onclick="run()">计算并绘图</button><button onclick="loadSample()">恢复示例</button></section>
+<h3>03　预习自测</h3><details><summary>为什么示例中 C1 的后五个点需要标记？</summary>校正后的吸光度低于标准曲线覆盖范围，换算浓度依赖外推。报告中应标明这些点并讨论误差。</details><button class="on" onclick="show(1)">开始处理数据</button></article>
+<article hidden><h2>原始读数</h2>示例质量和体积取自原工程的计算假设，使用自己的数据时请核实。每行两列，可从表格粘贴，至少三行。
+<div class="grid" id="params"></div><br>
+<div class="grid"><label>标准液 · C (g/L) 和 A<textarea rows="11"></textarea></label><label>C1 · t (min) 和 A<textarea rows="11"></textarea></label><label>C2 · t (min) 和 A<textarea rows="11"></textarea></label></div>
+<button class="on" onclick="run()">计算并绘图</button><button onclick="loadSample()">恢复示例</button>
 <div id="out" aria-live="polite"></div>
-<details><summary>原始示例 · 四张 Origin 参考图</summary>仅对应随附示例，不随输入变化。<div id="refs"></div></details>
-<footer>有问题或疑问可联系 QQ 3496523362</footer>
+</article><article hidden><h2>报告与模板</h2><p>记录两组实验条件，分别报告各模型的参数及外推点。可在数据处理页保存结果表与图像。</p><button class="on" onclick="save('D101.docx','DOC_B64')">下载 Word 报告模板</button><details><summary>原始示例 · 四张 Origin 参考图</summary>仅对应随附示例，不随输入变化。<div id="refs"></div></details>
+</article><footer>有问题或疑问，欢迎随时联系　QQ 3496523362</footer>
 <script>
+document.querySelector('#back').hidden=parent!==window
+function show(i){
+ document.querySelectorAll('article').forEach((e,j)=>e.hidden=i!==j)
+ document.querySelectorAll('nav button').forEach((e,j)=>e.className=i===j?'on':'')
+ scrollTo(0,0);if(parent!==window)parent.scrollTo(0,0)
+}
+document.querySelectorAll('nav button').forEach((e,i)=>e.onclick=()=>show(i))
+show(0)
 const sample=SAMPLE_JSON, figures=FIGURES_JSON, out=document.querySelector('#out')
 const fields=['标准液空白','样品空白','V (mL)','C1 初浓度 (g/L)','C1 树脂 (g)','C2 初浓度 (g/L)','C2 树脂 (g)']
 document.querySelector('#params').innerHTML=fields.map(s=>'<label>'+s+'<input inputmode="decimal"></label>').join('')
@@ -57,51 +63,11 @@ function fit(x,y,nl=false){
  check([r,a,b].every(Number.isFinite))
  return {a,b,r,fn,x,y}
 }
+LAB_PLOT_JS
 function plot(title,lines){
- const canvas=document.createElement('canvas');canvas.width=2144;canvas.height=1494
- const c=canvas.getContext('2d'),idx=Number(title.slice(0,2))-1
- c.scale(2,2);c.fillStyle='white';c.fillRect(0,0,1072,747)
- const left=140,top=40,w=876,h=614,bottom=top+h
- const allX=lines.flatMap(l=>l.x),allY=lines.flatMap(l=>[...l.y,...l.x.map(l.fn)])
- const span=Math.max(...allX)-Math.min(...allX),x0=Math.min(...allX)-span*.08,dx=span*1.16
- const range=Math.max(...allY)-Math.min(...allY),y0=Math.min(...allY)-range*.1,dy=range*1.78
- const X=x=>left+w*(x-x0)/dx,Y=y=>bottom-h*(y-y0)/dy
- function label(s,x,y,align='center',width=1000,size=24){
-  c.fillStyle='#161616';c.textAlign=align;c.textBaseline='middle'
-  c.font=size+'px "Times New Roman",serif';c.fillText(s,x,y,width)
- }
- c.strokeStyle='black';c.lineWidth=1.4;c.strokeRect(left,top,w,h)
- for(let i=0;i<=5;i++){
-  label(+(x0+dx*i/5).toPrecision(5),left+w*i/5,680,'center',158)
-  label(+(y0+dy*i/5).toPrecision(5),127,bottom-h*i/5,'right',76)
- }
- label(['C (g/L)','t (min)','t (min)','√t (min⁰·⁵)'][idx],578,730)
- c.save();c.translate(28,347);c.rotate(-Math.PI/2)
- label(['A (corrected)','qₜ (mg/g)','t/qₜ (min·g/mg)','qₜ (mg/g)'][idx],0,0);c.restore()
- const rows=[['Parameter'],['Model'],['n'],[idx===1?'qₑ (mg/g)':'Pearson r'],['R²']]
- lines.forEach(({a,b,r,fn,x,y},i)=>{
-  c.fillStyle=i?'#386d61':'#1d384f'
-  x.forEach((v,j)=>{c.beginPath();if(i)c.arc(X(v),Y(y[j]),6.5,0,7);else c.rect(X(v)-6.5,Y(y[j])-6.5,13,13);c.fill()})
-  c.strokeStyle=i?'#395da0':'#ed3900';c.lineWidth=2;c.beginPath()
-  let low=Math.min(...x),high=Math.max(...x)
-  for(let j=0;j<=300;j++){let v=low+(high-low)*j/300;c.lineTo(X(v),Y(fn(v)))}c.stroke()
-  let eq=idx===1?F(a*b)+'x/(1 + '+F(b)+'x)':F(b)+'x '+(a<0?'− ':'+ ')+F(Math.abs(a))
-  let mx=avg(x),my=avg(y)
-  const corr=sum(x.map((v,j)=>(v-mx)*(y[j]-my)))/Math.sqrt(sum(x.map(v=>(v-mx)**2))*sum(y.map(v=>(v-my)**2)))
-  const values=[lines.length===1?'Value':(i?'●  C2':'■  C1'),'y = '+eq,x.length,idx===1?F(a):corr.toFixed(7),r.toFixed(7)]
-  rows.forEach((row,j)=>row.push(values[j]))
- })
- const widths=lines.length===1?[115,320]:[115,310,310]
- const start=991-sum(widths)
- c.strokeStyle='#555';c.lineWidth=.85
- rows.forEach((row,j)=>{
-  let pos=start
-  row.forEach((v,k)=>{
-   c.strokeRect(pos,58+32.3*j,widths[k],32.3)
-   label(v,pos+6,75+32.3*j,'left',widths[k]-12)
-   pos+=widths[k]
-  })
- })
+ const idx=Number(title.slice(0,2))-1
+ const axes=[['C (g/L)','A (corrected)'],['t (min)','qₜ (mg/g)'],['t (min)','t/qₜ (min·g/mg)'],['√t (min⁰·⁵)','qₜ (mg/g)']]
+ const canvas=drawLabPlot(lines,axes[idx],idx===1)
  const heading=document.createElement('h3');heading.textContent=['标准曲线','准二级动力学 · 非线性','准二级动力学 · 线性化','颗粒内扩散'][idx]
  out.append(heading)
  let btn=document.createElement('button');btn.textContent='保存图 '+title.slice(0,2);btn.onclick=()=>save('D101-'+title.slice(0,2)+'.png',canvas.toDataURL().split(',')[1])

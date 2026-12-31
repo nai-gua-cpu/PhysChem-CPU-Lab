@@ -6,7 +6,7 @@
 </style>
 <link rel="icon" href="/logo.png"><style>header{background:white;height:auto;min-height:76px;gap:8px}header .brand{margin:0;display:flex;align-items:center;gap:6px;color:#153649}header .brand img{width:68px;height:68px}header .brand strong{font-size:17px}header a{font-size:13px}@media(max-width:680px){header small{display:none}header .brand strong{font-size:13px}header .brand img{width:46px;height:46px}}</style>
 <header><a class="brand" href="/logo.png" target="_blank" title="查看原图与署名"><img src="/logo.png" alt="PhysChem CPU Lab"><strong>PhysChem-CPU-Lab</strong></a><a href="/">← 实验目录</a><a href="/docs" target="_blank">API 文档 ↗</a><button hidden id="quit">退出</button></header>
-<nav><div><small>EXPERIMENT　04B　 /　热力学</small><h1>纯水饱和蒸气压测定</h1>从沸点与压力读数，求水的平均摩尔汽化焓。</div>
+<nav><div><small>EXPERIMENT　B　 /　热力学</small><h1>纯水饱和蒸气压测定</h1>从沸点与压力读数，求水的平均摩尔汽化焓。</div>
 <svg viewBox="0 0 320 160" fill="none" stroke="#66cebd"><path d="M20 135H304M20 135V15" opacity=".5"/><path d="M26 126Q180 122 290 15" stroke-width="3"/><g fill="#ffbf79" stroke="#103547" stroke-width="3"><circle cx="45" cy="125" r="6"/><circle cx="108" cy="115" r="6"/><circle cx="172" cy="95" r="6"/><circle cx="224" cy="67" r="6"/><circle cx="283" cy="22" r="6"/></g></svg></nav>
 <main><div class="bar" id="tabs"><button>实验预习</button><button>数据处理</button><button>报告与模板</button></div><section id="study"><article id="lesson"></article></section><section class="grid"><article><h2>原始读数　<small id="source"></small></h2><small>温度用 °C，压力用 kPa。保留表压正负号，不做仪器校正。</small>
 <div class="bar"><button onclick="example()">载入示例</button><label class="btn">导入 CSV / Excel<input hidden type="file" accept=".csv,.xlsx" onchange="upload(this)"></label><button onclick="loadRows([{}, {}, {}],'手动输入')">清空</button></div>
@@ -102,7 +102,7 @@ async function save(op){
  try{const a=document.createElement('a');a.href=URL.createObjectURL(await (await request(op,body)).blob());a.download='WaterLab.'+(op==='csv'?'csv':'docx');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){$('msg').textContent=e.message}
 }
 async function printResult(){
- $('paper').innerHTML='<h2>04B　纯水饱和蒸气压测定</h2>'+$('source').textContent+$('metrics').outerHTML+$('steps').outerHTML+$('converted').outerHTML+plots.map(u=>'<img src="'+u+'">').join('')
+ $('paper').innerHTML='<h2>B　纯水饱和蒸气压测定</h2>'+$('source').textContent+$('metrics').outerHTML+$('steps').outerHTML+$('converted').outerHTML+plots.map(u=>'<img src="'+u+'">').join('')
  await Promise.all(Array.from($('paper').querySelectorAll('img'),i=>i.decode()));window.print();$('paper').replaceChildren()
 }
 example()

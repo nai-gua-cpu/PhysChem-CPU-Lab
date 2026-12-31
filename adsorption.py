@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from docx import Document
 
-meta = dict(id='adsorption', code='D-101', category='吸附动力学',
+meta = dict(id='adsorption', code='E', category='吸附动力学',
             title='大孔树脂吸附动力学', description='由吸光度求吸附量，比较准二级模型与颗粒内扩散模型。')
 root = Path(__file__).parent / 'resin'
 
@@ -116,7 +116,7 @@ def template():
 def page():
     enc=lambda b: base64.b64encode(b).decode()
     html=(root/'lesson.html').read_text('utf8')
-    return html.replace('SAMPLE_JSON',json.dumps(example())).replace('DOC_B64',enc(template())).replace(
+    return html.replace('LAB_PLOT_JS',(root/'plot.js').read_text('utf8')).replace('LAB_LAYOUT_CSS',(root/'layout.css').read_text('utf8')).replace('SAMPLE_JSON',json.dumps(example())).replace('DOC_B64',enc(template())).replace(
         'FIGURES_JSON',json.dumps([enc(f.read_bytes()) for f in sorted(root.glob('Figure*.png'))]))
 
 

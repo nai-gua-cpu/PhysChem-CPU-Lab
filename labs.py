@@ -8,8 +8,8 @@ import numpy as np
 from readings import heat_rows
 
 catalog=[
- dict(id='acetic-acid',code='05',category='电化学',title='醋酸电离平衡常数测定',description='从六组电导率读数出发，用奥斯特瓦尔德稀释定律求电离常数。'),
- dict(id='heat-of-solution',code='C3',category='热化学',title='硝酸钾溶解热测定',description='分析温度随时间的变化，用雷诺校正和电加热标定求摩尔溶解焓。')]
+ dict(id='acetic-acid',code='A',category='电化学',title='醋酸电离常数测定',description='从六组电导率读数出发，用奥斯特瓦尔德稀释定律求电离常数。'),
+ dict(id='heat-of-solution',code='C',category='热化学',title='硝酸钾溶解热测定',description='分析温度随时间的变化，用雷诺校正和电加热标定求摩尔溶解焓。')]
 acid=dict(title='Ionization constant of acetic acid',keys=['c_mol_L','conductivity_S_m'],params={},
  rows=[[.105,.0633],[.0525,.0448],[.0262,.0308],[.0131,.0219],[.00656,.01551],[.00328,.0108]])
 heat=dict(title='Heat of solution of KNO3',keys=['time_s','temperature_C'],rows=heat_rows,
